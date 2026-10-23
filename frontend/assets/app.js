@@ -94,44 +94,42 @@ async function uploadPanel(fileBlob, viewType = "FRONT", onStatusUpdate = null) 
 
   const uploadUrl = `${API_BASE}/session/${currentSessionId}/photo`;
 
-  console.log("[MOBILE] uploadPanel invoked");
-  console.log("[MOBILE] API_BASE:", API_BASE);
-  console.log("[MOBILE] target upload URL:", uploadUrl);
-  console.log("[MOBILE] session ID:", currentSessionId);
-  console.log("[MOBILE] captured file:", fileBlob);
-  console.log("[MOBILE] file type:", fileBlob?.type);
-  console.log("[MOBILE] file size (bytes):", fileBlob?.size);
+  console.log("[UPLOAD] uploadPanel invoked for session:", currentSessionId, "view:", viewType);
 
-  if (onStatusUpdate) onStatusUpdate("Uploading photo to inspection workstation...");
+  if (onStatusUpdate) onStatusUpdate("Upload in progress; server processing is pending...");
 
   const formData = new FormData();
   formData.append("file", fileBlob, `capture_${viewType.toLowerCase()}_${Date.now()}.jpg`);
   formData.append("view_type", viewType.toUpperCase());
 
   try {
-    console.log("[MOBILE] Executing fetch POST to:", uploadUrl);
     const res = await fetch(uploadUrl, {
       method: "POST",
       body: formData,
     });
 
-    console.log("[MOBILE] fetch response status:", res.status, res.statusText);
-
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      console.error("[MOBILE] upload failed error data:", errData);
-      throw new Error(errData.detail || `Upload failed with status ${res.status}`);
+      let errorDetail = `Upload failed with status ${res.status}`;
+      try {
+        const errData = await res.json();
+        if (errData && errData.detail) errorDetail = errData.detail;
+      } catch (_) {}
+      const errMsg = `Processing or upload error: ${errorDetail}`;
+      if (onStatusUpdate) onStatusUpdate(errMsg);
+      throw new Error(errMsg);
     }
 
-    if (onStatusUpdate) onStatusUpdate("Checking image quality & running OCR...");
+    if (onStatusUpdate) onStatusUpdate("Processing response received...");
     const data = await res.json();
-    console.log("[MOBILE] upload success data:", data);
+    if (!data || typeof data !== "object") {
+      throw new Error("Invalid response format received from server");
+    }
 
-    if (onStatusUpdate) onStatusUpdate("Processing completed");
+    if (onStatusUpdate) onStatusUpdate("Processing completed successfully.");
     return data;
   } catch (err) {
-    console.error("[MOBILE] upload fetch error:", err);
-    if (onStatusUpdate) onStatusUpdate("Upload error: " + err.message);
+    console.error("[UPLOAD] upload fetch error:", err);
+    if (onStatusUpdate) onStatusUpdate("Processing or upload error: " + err.message);
     throw err;
   }
 }
@@ -218,4 +216,100 @@ function getMobileHandoffURL() {
   const hostname = window.location.hostname || 'localhost';
   const protocol = window.location.protocol.startsWith('http') ? window.location.protocol : 'http:';
   return `${protocol}//${hostname}${port}/capture.html?session=${currentSessionId}&mode=mobile`;
+}
+
+/**
+ * Standard Application Navigation Controller
+ * Automatically determines and highlights the active navigation item
+ * based on current window.location.pathname.
+ */
+function initActiveNavigation() {
+  const path = window.location.pathname.toLowerCase();
+  const filename = path.substring(path.lastIndexOf('/') + 1) || 'verify.html';
+  const navLinks = document.querySelectorAll('.navbar .nav-link');
+
+  navLinks.forEach((link) => {
+    const href = link.getAttribute('href') || '';
+    const hrefFilename = href.substring(href.lastIndexOf('/') + 1).toLowerCase();
+
+    // Check exact match or default root path to verify.html
+    const isMatch = (hrefFilename && filename === hrefFilename) ||
+                    (hrefFilename === 'verify.html' && (filename === '' || filename === 'index.html'));
+
+    if (isMatch) {
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.classList.remove('active');
+      link.removeAttribute('aria-current');
+    }
+  });
+}
+
+/**
+ * Verify QR Identifier via GET /api/v1/verify/{identifier}
+ */
+async function verifyQrCode(identifier) {
+  if (!identifier) throw new Error("Identifier is required");
+  const cleanId = identifier.trim();
+  const url = `${API_BASE}/api/v1/verify/${encodeURIComponent(cleanId)}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.detail || data.message || `Verification failed (${res.status})`);
+  }
+  return data;
+}
+
+/**
+ * Submit Consumer Discrepancy / Complaint via POST /api/v1/complaints
+ */
+async function submitComplaint(payload) {
+  const url = `${API_BASE}/api/v1/complaints`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.detail || data.message || `Submission failed (${res.status})`);
+  }
+  return data;
+}
+
+/**
+ * Persist and finalize session result via POST /api/v1/sessions/{id}/save
+ */
+async function saveSessionResult(sessionId) {
+  const targetId = sessionId || currentSessionId;
+  if (!targetId) throw new Error("No active session to save");
+  const url = `${API_BASE}/api/v1/sessions/${targetId}/save`;
+  const res = await fetch(url, { method: "POST" });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.detail || data.message || `Save failed (${res.status})`);
+  }
+  return data;
+}
+
+/**
+ * Fetch registered batches for quick demo selection via GET /api/v1/registry/batches
+ */
+async function getRegistryBatches() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/registry/batches`);
+    if (!res.ok) return [];
+    return await res.json();
+  } catch (err) {
+    console.warn("Failed to fetch registry batches:", err);
+    return [];
+  }
+}
+
+// Automatically initialize on DOMContentLoaded or immediate execution
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initActiveNavigation);
+} else {
+  initActiveNavigation();
 }

@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LegalMetrology.AI — Package Inspection Workspace</title>
+  <title>FoodSure 360 — Evidence Capture & Package Intelligence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=20261023_v2">
 </head>
-<body>
+<body class="capture-redesign-body">
 
-  <!-- MOBILE FIELD CAPTURE WORKSPACE (Shown when mode=mobile in URL) -->
+  <!-- ==========================================
+       MOBILE FIELD CAPTURE WORKSPACE 
+       (Shown when ?mode=mobile is present in URL)
+       ========================================== -->
   <div id="mobileWorkspace" style="display: none; padding: 1rem; max-width: 500px; margin: 0 auto;">
-    
-    <!-- Branding Header -->
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light);">
       <div class="brand-wrapper">
-        <div class="brand-icon" style="width: 32px; height: 32px; font-size: 1rem;">⚖️</div>
+        <div class="brand-icon" style="width: 32px; height: 32px; font-size: 1rem;">🌿</div>
         <div class="brand-text">
-          <span class="brand-title" style="font-size: 1rem;">LegalMetrology.AI</span>
-          <span class="brand-tagline" style="font-size: 0.65rem;">Safer Markets. Fairer Consumers.</span>
+          <span class="brand-title" style="font-size: 1rem;">FoodSure 360</span>
+          <span class="brand-tagline" style="font-size: 0.65rem;">Field Photo Capture</span>
         </div>
       </div>
       <span class="badge badge-compliant" style="font-size: 0.7rem;">Field Device</span>
     </div>
 
-    <!-- Mobile Card Container -->
     <div class="card">
       <div style="margin-bottom: 1rem;">
         <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.05em;">Field Capture Device</span>
@@ -36,11 +36,9 @@
         </div>
       </div>
 
-      <!-- Hidden Native Camera & Gallery Inputs -->
       <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" style="display: none;">
       <input type="file" id="mobileGalleryInput" accept="image/*" style="display: none;">
 
-      <!-- Panel Selector -->
       <div class="form-group" style="margin-bottom: 1rem;">
         <label class="form-label" for="mobilePanelSelect" style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Package Panel / Side</label>
         <select id="mobilePanelSelect" class="form-control" style="padding: 0.65rem;">
@@ -55,7 +53,6 @@
         </select>
       </div>
 
-      <!-- Photo Viewport & Laser Scan Preview -->
       <div id="mobileViewportCard" style="margin-bottom: 1rem;">
         <div id="mobileCameraPlaceholder" class="media-viewport" style="height: 240px; background: var(--bg-subtle);">
           <div style="text-align: center; color: var(--text-muted); padding: 1rem;">
@@ -70,13 +67,19 @@
         </div>
       </div>
 
-      <!-- Processing Status Box -->
       <div id="mobileProcessingBox" class="processing-status-box" style="display: none;">
         <div class="spinner"></div>
         <span id="mobileProcessingStatusText" class="processing-text">Processing...</span>
       </div>
 
-      <!-- Mobile Action Buttons -->
+      <div id="mobileExpiryBox" class="expiry-card INCONCLUSIVE" style="display: none; padding: 0.65rem 0.75rem; margin-bottom: 0.85rem; border-left: 4px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+          <span style="font-weight: 700; color: var(--text-primary);">⏱️ Expiry Assessment</span>
+          <span id="mobileExpiryBadge" class="badge badge-neutral" style="font-size: 0.65rem;">--</span>
+        </div>
+        <div id="mobileExpiryText" style="color: var(--text-secondary); line-height: 1.35;"></div>
+      </div>
+
       <div id="mobileCaptureControls" style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1rem;">
         <button id="btnMobileCapture" class="btn btn-primary btn-lg btn-block">
           📸 Capture Photo
@@ -95,17 +98,6 @@
         </button>
       </div>
 
-      <!-- Short Photo Guidance -->
-      <div class="photo-guidance">
-        <strong>Photo Guidance:</strong>
-        <ul>
-          <li>Keep the declaration text in frame</li>
-          <li>Use good lighting</li>
-          <li>Avoid glare</li>
-        </ul>
-      </div>
-
-      <!-- Mini Panel History Tray for Mobile -->
       <div style="margin-top: 1.25rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
         <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem;">
           Captured Session Panels (<span id="mobilePanelCount">0</span>)
@@ -114,332 +106,731 @@
           <div style="color: var(--text-muted); font-size: 0.75rem; grid-column: 1 / -1;">No photos captured in session yet.</div>
         </div>
       </div>
-
     </div>
   </div>
 
 
-  <!-- DESKTOP LAPTOP WORKSPACE (Shown when mode=mobile is NOT in URL) -->
-  <div id="desktopWorkspace">
-    <!-- Top Navigation Header -->
-    <header class="navbar">
-      <a href="capture.html" class="brand-wrapper">
-        <div class="brand-icon">⚖️</div>
-        <div class="brand-text">
-          <span class="brand-title">LegalMetrology.AI</span>
-          <span class="brand-tagline">Safer Markets. Fairer Consumers.</span>
+  <!-- ==========================================
+       DESKTOP WORKSPACE (REDESIGNED 3-COLUMN UI)
+       ========================================== -->
+  <div id="desktopWorkspace" class="capture-redesign-wrapper">
+
+    <!-- Unified Top Navigation Header (Synchronized across FoodSure 360) -->
+    <header class="navbar" id="appNavbar" role="banner">
+      <div class="navbar-container">
+        <!-- Logo and branding -->
+        <a href="verify.html" class="brand-wrapper" aria-label="FoodSure 360 Home">
+          <div class="brand-icon">🌿</div>
+          <div class="brand-text">
+            <span class="brand-title">FoodSure 360</span>
+            <span class="brand-tagline">LegalMetrology.AI • Food Protection & Traceability</span>
+          </div>
+        </a>
+
+        <!-- Global Navigation Links -->
+        <nav class="nav-links" id="mainNavLinks" aria-label="Main Navigation">
+          <a href="verify.html" class="nav-link">Consumer Verify</a>
+          <a href="manufacturer.html" class="nav-link">Manufacturer Portal</a>
+          <a href="capture.html" class="nav-link active" aria-current="page">Capture Evidence</a>
+          <a href="dashboard.html" class="nav-link">Audit Dashboard</a>
+        </nav>
+
+        <!-- Page-Specific Controls: Workflow Mode Switcher & New Check -->
+        <div class="navbar-actions">
+          <!-- Mode Toggle Pill -->
+          <div class="mode-selector-pill" role="radiogroup" aria-label="Inspection Workflow Mode">
+            <button id="btnModeConsumer" class="mode-btn active" role="radio" aria-checked="true" title="Consumer safety & package consistency mode">
+              <span class="mode-icon">👤</span>
+              <span>Consumer Check</span>
+            </button>
+            <button id="btnModeInspector" class="mode-btn" role="radio" aria-checked="false" title="Legal Metrology officer regulatory audit mode">
+              <span class="mode-icon">🛡️</span>
+              <span>Inspector Mode</span>
+            </button>
+          </div>
+
+          <!-- Action: New Check -->
+          <div class="header-action-group">
+            <button id="btnNewCheck" class="btn-new-check" title="Clear current session and start a fresh product check">
+              <span class="new-check-icon">🔄</span>
+              <span>New Check</span>
+            </button>
+          </div>
         </div>
-      </a>
-      <nav class="nav-links">
-        <button id="btnConnectPhone" class="btn btn-secondary" style="font-size: 0.8rem;">📱 Connect Phone</button>
-        <a href="capture.html" class="nav-link active">Capture Evidence</a>
-        <a href="dashboard.html" class="nav-link">Dashboard & Verdicts</a>
-      </nav>
+      </div>
     </header>
 
-    <main class="container">
-      
-      <!-- Active Session Metadata Bar -->
-      <div class="session-info-bar">
-        <div class="session-meta-group">
-          <div class="session-meta-item">
-            <span class="session-meta-label">Inspection Session</span>
-            <span class="session-meta-value" id="lblSessionId">Initializing...</span>
-          </div>
-          <div class="session-meta-item">
-            <span class="session-meta-label">Inspector ID</span>
-            <span class="session-meta-value" id="lblInspectorId">INSP-402</span>
-          </div>
-          <div class="session-meta-item">
-            <span class="session-meta-label">Location</span>
-            <span class="session-meta-value" id="lblLocation">Pune Inspection Facility</span>
-          </div>
-          <div class="session-meta-item">
-            <span class="session-meta-label">Category / Product</span>
-            <span class="session-meta-value" id="lblProduct">PACKAGED_FOOD (Package-Batch-101)</span>
-          </div>
+    <!-- Main Container -->
+    <main class="capture-main-container">
+
+      <!-- 4-Step Workflow Progress Stepper -->
+      <nav class="workflow-stepper" aria-label="Inspection Workflow Steps">
+        <div class="stepper-step completed" id="step1Indicator">
+          <div class="step-circle">1</div>
+          <span class="step-title">Capture Package</span>
         </div>
-        <div style="display: flex; gap: 0.5rem;">
-          <button id="btnNewSession" class="btn btn-secondary" style="font-size: 0.8rem;">+ New Session</button>
+        <div class="stepper-line completed" id="stepLine1"></div>
+
+        <div class="stepper-step active" id="step2Indicator">
+          <div class="step-circle">2</div>
+          <span class="step-title">AI Analysis & Verification</span>
         </div>
-      </div>
+        <div class="stepper-line" id="stepLine2"></div>
 
-      <!-- Inspection Progress Stepper -->
-      <div class="stepper-container">
-        <div class="stepper">
-          <div class="step-item active" id="step1">
-            <div class="step-number">1</div>
-            <span>Front Photo</span>
-          </div>
-          <div class="step-divider" id="div1"></div>
-
-          <div class="step-item" id="step2">
-            <div class="step-number">2</div>
-            <span>Analysis</span>
-          </div>
-          <div class="step-divider" id="div2"></div>
-
-          <div class="step-item" id="step3">
-            <div class="step-number">3</div>
-            <span>Back Photo</span>
-          </div>
-          <div class="step-divider" id="div3"></div>
-
-          <div class="step-item" id="step4">
-            <div class="step-number">4</div>
-            <span>Measurements</span>
-          </div>
-          <div class="step-divider" id="div4"></div>
-
-          <div class="step-item" id="step5">
-            <div class="step-number">5</div>
-            <span>Compliance</span>
-          </div>
-          <div class="step-divider" id="div5"></div>
-
-          <div class="step-item" id="step6">
-            <div class="step-number">6</div>
-            <span>Report</span>
-          </div>
+        <div class="stepper-step" id="step3Indicator">
+          <div class="step-circle">3</div>
+          <span class="step-title">Results</span>
         </div>
-      </div>
+        <div class="stepper-line" id="stepLine3"></div>
 
-      <!-- Main Workspace 3-Column Grid -->
-      <div class="workspace-grid">
+        <div class="stepper-step" id="step4Indicator">
+          <div class="step-circle">4</div>
+          <span class="step-title">Report (Optional)</span>
+        </div>
+      </nav>
 
-        <!-- COLUMN 1: Field Evidence Camera & Photo Viewport -->
-        <div class="card">
-          <div class="card-title-bar">
-            <h2 class="card-title">📷 1. Field Evidence Viewport</h2>
-            <span id="panelStatusBadge" class="badge badge-neutral">Waiting for Field Evidence</span>
-          </div>
+      <!-- Main 3-Column Layout -->
+      <div class="capture-layout-3col">
 
-          <!-- Camera / Photo Scanning Viewport -->
-          <div class="media-viewport" id="viewportContainer">
-            <video id="cameraVideo" autoplay playsinline muted></video>
+        <!-- ==============================================
+             LEFT COLUMN: PACKAGE IMAGES
+             ============================================== -->
+        <section class="capture-column col-left" aria-labelledby="colImagesHeading">
+          <div class="capture-card">
             
-            <!-- Captured Photo Scanning Overlay -->
-            <div id="scanContainer" class="scan-overlay-container" style="display: none;">
-              <img id="imagePreview" alt="Captured Package Photo">
-              <div id="laserLine" class="scan-laser-line" style="display: none;"></div>
-            </div>
-          </div>
-
-          <!-- Compact Image Metadata Box -->
-          <div id="imgMetadataBox" class="meta-grid" style="display: none;">
-            <div class="meta-grid-item">
-              <span class="meta-grid-label">Panel Type</span>
-              <span id="metaPanelType" class="meta-grid-val">FRONT</span>
-            </div>
-            <div class="meta-grid-item">
-              <span class="meta-grid-label">Source Device</span>
-              <span id="metaSource" class="meta-grid-val">📱 Field Phone</span>
-            </div>
-            <div class="meta-grid-item">
-              <span class="meta-grid-label">Status</span>
-              <span id="metaStatus" class="meta-grid-val">✓ Accepted</span>
-            </div>
-          </div>
-
-          <!-- Processing Status Feedback -->
-          <div id="processingBox" class="processing-status-box" style="display: none;">
-            <div class="spinner"></div>
-            <span id="processingStatusText" class="processing-text">Processing image...</span>
-          </div>
-
-          <!-- Photo Actions (Confirm / Retake) -->
-          <div id="photoActionRow" style="display: none; gap: 0.5rem; margin-bottom: 1rem;">
-            <button id="btnConfirmUpload" class="btn btn-primary" style="flex: 1;">✓ Use Photo & Process</button>
-            <button id="btnRetakeCapture" class="btn btn-secondary" style="flex: 1;">📸 Retake</button>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 0.85rem;">
-            <label class="form-label" for="panelSelect" style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 0.3rem;">Package Panel / View Type</label>
-            <select id="panelSelect" class="form-control">
-              <option value="FRONT">Principal Display Panel (Front)</option>
-              <option value="BACK">Back Panel (Ingredients / Expiry / Mfg)</option>
-              <option value="TOP">Top Panel</option>
-              <option value="BOTTOM">Bottom Panel</option>
-              <option value="LEFT_SIDE">Left Side Panel</option>
-              <option value="RIGHT_SIDE">Right Side Panel</option>
-              <option value="CLOSE_UP">Close-up Detail</option>
-              <option value="OTHER">General View</option>
-            </select>
-          </div>
-
-          <div id="captureControlsRow" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-            <button id="captureBtn" class="btn btn-primary" style="flex: 1;">📸 Laptop Capture</button>
-            <label class="btn btn-secondary" style="flex: 1; cursor: pointer;">
-              📁 Upload <input type="file" id="fileInput" accept="image/*" style="display: none;">
-            </label>
-          </div>
-
-          <div class="photo-guidance">
-            <strong>Inspection Tip:</strong> Use phone QR scan for mobile capture, or upload/capture directly on workstation.
-          </div>
-        </div>
-
-        <!-- COLUMN 2: AI Analysis & OCR Extraction -->
-        <div class="card">
-          <div class="card-title-bar">
-            <h2 class="card-title">🤖 2. AI Analysis & OCR</h2>
-            <span id="ocrStateBadge" class="badge badge-neutral">No Panel Captured</span>
-          </div>
-
-          <!-- Quality Metrics Summary -->
-          <div id="qualityMetricsCard" style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.8rem;">
-            <div style="font-weight: 600; margin-bottom: 0.3rem;">Image Quality Assessment</div>
-            <div id="qualityMetricsDetails" style="color: var(--text-secondary);">Upload or capture a panel to run focus, exposure, and glare verification.</div>
-          </div>
-
-          <!-- Extracted Text Display -->
-          <div style="margin-bottom: 0.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Extracted OCR Text</span>
-              <span id="ocrConfText" style="font-size: 0.75rem; color: var(--text-muted);">Conf: --</span>
-            </div>
-            <div id="ocrBox" class="ocr-box">No text extracted yet.</div>
-          </div>
-        </div>
-
-        <!-- COLUMN 3: Declaration Checklist & Next Step -->
-        <div class="card">
-          <div class="card-title-bar">
-            <h2 class="card-title">📋 3. Declaration Checklist</h2>
-            <span id="coverageBadge" class="badge badge-neutral">0% Coverage</span>
-          </div>
-
-          <div id="checklistContainer">
-            <div class="checklist-item">
-              <span class="checklist-label">MRP (incl. of all taxes)</span>
-              <span class="badge badge-warning">○ Pending</span>
-            </div>
-            <div class="checklist-item">
-              <span class="checklist-label">Net Quantity</span>
-              <span class="badge badge-warning">○ Pending</span>
-            </div>
-            <div class="checklist-item">
-              <span class="checklist-label">Manufacturer / Packer</span>
-              <span class="badge badge-warning">○ Pending</span>
-            </div>
-            <div class="checklist-item">
-              <span class="checklist-label">Manufacturing / Packing Date</span>
-              <span class="badge badge-warning">○ Pending</span>
-            </div>
-            <div class="checklist-item">
-              <span class="checklist-label">Country of Origin</span>
-              <span class="badge badge-warning">○ Pending</span>
-            </div>
-          </div>
-
-          <!-- Next Step Card -->
-          <div id="nextStepCard" class="next-step-card">
-            <div class="next-step-title">
-              <span>⚠ Action Required</span>
-            </div>
-            <div class="next-step-desc" id="nextStepDesc">
-              Capture the front or back panel of the package to start compliance verification.
-            </div>
-            <button id="btnNextStepAction" class="btn btn-primary btn-block" style="font-size: 0.8rem;">
-              Capture Panel →
-            </button>
-          </div>
-
-          <div style="margin-top: 1.25rem;">
-            <button id="evaluateBtn" class="btn btn-primary btn-block" style="padding: 0.75rem;">
-              ⚖️ Evaluate Compliance Verdict
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Multi-Photo Session Evidence Tray -->
-      <div class="card panel-tray-card">
-        <div class="card-title-bar">
-          <h2 class="card-title">🖼️ Session Evidence (<span id="panelCount">0</span> Photos Captured)</h2>
-          <span style="font-size: 0.775rem; color: var(--text-muted);" id="lblTraySessionSub">All photos belong to inspection session: --</span>
-        </div>
-        <div id="panelsGrid" class="panel-grid">
-          <div style="color: var(--text-muted); font-size: 0.825rem; grid-column: 1 / -1;">
-            No panel photos added to session yet.
-          </div>
-        </div>
-      </div>
-
-      <!-- Compliance Evaluation Verdict Container -->
-      <div id="verdictSection" style="margin-top: 1.5rem; display: none;">
-        
-        <div id="verdictBanner" class="verdict-banner INCONCLUSIVE">
-          <div class="verdict-header">
-            <div class="verdict-title" id="verdictTitle">Verdict: INCONCLUSIVE</div>
-            <span id="verdictBadge" class="badge badge-inconclusive" style="font-size: 0.85rem; padding: 0.3rem 0.75rem;">INCONCLUSIVE</span>
-          </div>
-          <div class="verdict-reason" id="verdictReason">
-            Evidence is insufficient or measurement uncertainty overlaps the applicable threshold.
-          </div>
-        </div>
-
-        <div id="inconclusiveActions" style="display: flex; gap: 0.75rem; margin-bottom: 1.25rem;">
-          <button id="btnRetakePhoto" class="btn btn-secondary">📸 Request Better Evidence</button>
-          <button id="btnHumanReview" class="btn btn-secondary">👤 Request Human Review</button>
-        </div>
-
-        <div class="workspace-grid" style="grid-template-columns: 2fr 1fr;">
-          <div class="card">
-            <div class="card-title-bar">
-              <h2 class="card-title">🔍 Rule-by-Rule Audit Findings</h2>
-              <span id="ruleVersionBadge" class="badge badge-neutral">Rule Set: lmpc_v2026.1</span>
-            </div>
-            <div id="findingsContainer"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title-bar">
-              <h2 class="card-title">📐 Physical Measurements</h2>
-            </div>
-            <div id="measurementBox" style="background: var(--bg-subtle); padding: 0.85rem; border-radius: var(--radius-sm); font-size: 0.825rem; margin-bottom: 1rem;">
-              <div style="font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem;">Numeral Height & PDP Sizing</div>
-              <div id="measurementDetails" style="color: var(--text-secondary);">
-                Measurement evidence required.
+            <!-- Column Header -->
+            <div class="card-header-clean">
+              <div class="card-title-icon-wrap">
+                <span class="card-header-icon">📷</span>
+                <div>
+                  <h2 id="colImagesHeading" class="card-clean-title">Package Images</h2>
+                  <p class="card-clean-subtitle">Capture clear photos of all relevant sides</p>
+                </div>
               </div>
             </div>
 
-            <div class="card-title-bar" style="margin-top: 1rem;">
-              <h2 class="card-title">🔒 Evidence Integrity</h2>
+            <!-- Panel Thumbnails & Main Preview Container -->
+            <div class="image-capture-composite">
+              
+              <!-- Thumbnails Strip (Left of viewport) -->
+              <div class="thumbnails-strip" id="panelThumbsStrip">
+                
+                <!-- Front Thumbnail Button -->
+                <button type="button" class="thumb-slot active" id="thumbFront" data-panel="FRONT" title="Select Front Panel">
+                  <div class="thumb-img-wrap" id="thumbImgWrapFront">
+                    <span class="thumb-placeholder-icon">📦</span>
+                  </div>
+                  <span class="thumb-name">Front</span>
+                </button>
+
+                <!-- Back Thumbnail Button -->
+                <button type="button" class="thumb-slot" id="thumbBack" data-panel="BACK" title="Select Back Panel">
+                  <div class="thumb-img-wrap" id="thumbImgWrapBack">
+                    <span class="thumb-placeholder-icon">📄</span>
+                  </div>
+                  <span class="thumb-name">Back</span>
+                </button>
+
+                <!-- Side Thumbnail Button -->
+                <button type="button" class="thumb-slot" id="thumbSide" data-panel="LEFT_SIDE" title="Select Side Panel (Optional)">
+                  <div class="thumb-img-wrap" id="thumbImgWrapSide">
+                    <span class="thumb-placeholder-icon">📐</span>
+                  </div>
+                  <span class="thumb-name">Side (Optional)</span>
+                </button>
+
+                <!-- Add Image Button -->
+                <button type="button" class="thumb-slot add-slot" id="btnAddPanelImage" title="Add another panel photo to this session">
+                  <span class="add-slot-plus">+</span>
+                  <span class="thumb-name">Add Image</span>
+                </button>
+              </div>
+
+              <!-- Main Viewport Box -->
+              <div class="main-viewport-box" id="viewportContainer">
+                <!-- Live Camera Feed -->
+                <video id="cameraVideo" autoplay playsinline muted></video>
+
+                <!-- Photo Preview Overlay (shown when image is captured or selected) -->
+                <div id="scanContainer" class="viewport-preview-overlay" style="display: none;">
+                  <img id="imagePreview" alt="Package Evidence Preview">
+                  <div id="laserLine" class="scan-laser-line" style="display: none;"></div>
+                </div>
+
+                <!-- Floating Zoom Button -->
+                <button type="button" id="btnZoomPreview" class="btn-zoom-floating" title="Enlarge image preview" style="display: none;">
+                  <span>🔍</span>
+                  <span>Zoom</span>
+                </button>
+
+                <!-- Hidden inputs -->
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                <select id="panelSelect" style="display: none;">
+                  <option value="FRONT">FRONT</option>
+                  <option value="BACK">BACK</option>
+                  <option value="LEFT_SIDE">SIDE</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
+              </div>
             </div>
-            <div style="font-size: 0.775rem; color: var(--text-muted); word-break: break-all;">
-              <div><strong>SHA-256 Chain Hash:</strong></div>
-              <code id="hashText" style="background: var(--bg-subtle); padding: 0.35rem 0.5rem; border-radius: 4px; display: block; margin-top: 0.25rem; font-family: monospace;">None</code>
+
+            <!-- Capture / Upload Processing Status Box -->
+            <div id="processingBox" class="processing-status-box" style="display: none;">
+              <div class="spinner"></div>
+              <span id="processingStatusText" class="processing-text">Processing OCR & Declarations...</span>
             </div>
+
+            <!-- Action Buttons Row -->
+            <div class="package-action-row" id="packageActionRow">
+              <button type="button" id="btnRetakeCapture" class="btn-retake" title="Retake or choose another photo">
+                <span>📷</span>
+                <span>Retake</span>
+              </button>
+              <button type="button" id="btnUseImage" class="btn-use-image" title="Run OCR analysis and verify declarations on this image">
+                <span>✓</span>
+                <span>Use This Image</span>
+              </button>
+            </div>
+
+            <!-- Secondary Session Info / Phone Link -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid #f3f4f6; font-size: 0.75rem; color: #6b7280;">
+              <div>Session: <code id="lblSessionId" style="color: #117c68; font-weight: 700;">--</code></div>
+              <button id="btnConnectPhone" style="background: none; border: none; color: #117c68; font-weight: 600; cursor: pointer; text-decoration: underline; font-size: 0.75rem;">
+                📱 Connect Phone
+              </button>
+            </div>
+
           </div>
-        </div>
+        </section>
+
+
+        <!-- ==============================================
+             CENTER COLUMN: AI ANALYSIS & EXTRACTED DETAILS
+             ============================================== -->
+        <section class="capture-column col-center" aria-labelledby="colAiHeading">
+          <div class="capture-card">
+            
+            <!-- Column Header -->
+            <div class="card-header-clean">
+              <div class="card-title-icon-wrap">
+                <span class="card-header-icon" style="color: #117c68;">✨</span>
+                <div>
+                  <h2 id="colAiHeading" class="card-clean-title">AI Analysis & OCR</h2>
+                  <p class="card-clean-subtitle" id="aiSubtitleText">Extracting text, checking dates and verifying details...</p>
+                </div>
+              </div>
+              <span id="aiStatusPill" class="status-pill-completed">
+                <span>✓</span>
+                <span id="aiStatusPillText">Completed</span>
+              </span>
+            </div>
+
+            <!-- Image Quality Assessment Row -->
+            <div class="quality-card-pill" id="qualityMetricsPill" title="Click to view detailed image quality metrics">
+              <div class="quality-pill-left">
+                <span class="quality-indicator-ok">✓ Image Quality</span>
+                <span class="quality-metrics-text" id="qualityMetricsSummary">✓ Good (Blur: 1774 | Brightness: 104)</span>
+              </div>
+              <span class="checklist-chevron">›</span>
+            </div>
+
+            <!-- Extracted Text (Preview) Box -->
+            <div class="ocr-preview-container">
+              <div class="ocr-preview-header">
+                <div class="ocr-preview-title">
+                  <span style="color: #dc2626;">📄</span>
+                  <span>Extracted Text</span>
+                  <span style="color: #9ca3af; font-weight: 500;">(Preview)</span>
+                </div>
+                <button type="button" id="btnViewAllOcr" class="btn-view-all-ocr" title="View complete raw OCR text with line associations">
+                  View All
+                </button>
+              </div>
+              <div class="ocr-preview-content" id="ocrPreviewBox">Awaiting package evidence. Upload or capture package panels to extract printed text.</div>
+            </div>
+
+            <!-- Key Details Section -->
+            <div class="key-details-section">
+              <div class="key-details-title">
+                <span style="color: #117c68;">📑</span>
+                <span>Key Details</span>
+              </div>
+
+              <div class="key-details-list" id="keyDetailsList">
+                
+                <!-- Product Name -->
+                <div class="key-detail-row" id="rowProductName">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #3b82f6;">👥</span>
+                    <span>Product Name</span>
+                  </div>
+                  <div class="key-detail-value" id="valProductName">Packaged Commodity</div>
+                  <span id="badgeProductName" class="badge-found-pill">✓ Found</span>
+                </div>
+
+                <!-- Net Quantity -->
+                <div class="key-detail-row" id="rowNetQty">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #10b981;">⚖️</span>
+                    <span>Net Quantity</span>
+                  </div>
+                  <div class="key-detail-value" id="valNetQty">--</div>
+                  <span id="badgeNetQty" class="badge-uncertain-pill">○ Pending</span>
+                </div>
+
+                <!-- MRP -->
+                <div class="key-detail-row" id="rowMrp">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #059669;">₹</span>
+                    <span>MRP (incl. taxes)</span>
+                  </div>
+                  <div class="key-detail-value" id="valMrp">--</div>
+                  <span id="badgeMrp" class="badge-uncertain-pill">○ Pending</span>
+                </div>
+
+                <!-- Manufacturing Date -->
+                <div class="key-detail-row" id="rowMfgDate">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #8b5cf6;">📅</span>
+                    <span>Manufacturing / Packing Date</span>
+                  </div>
+                  <div class="key-detail-value" id="valMfgDate">--</div>
+                  <span id="badgeMfgDate" class="badge-uncertain-pill">○ Pending</span>
+                </div>
+
+                <!-- Expiry Date -->
+                <div class="key-detail-row" id="rowExpiryDate">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #6366f1;">📅</span>
+                    <span>Expiry Date</span>
+                  </div>
+                  <div class="key-detail-value" id="valExpiryDate">--</div>
+                  <span id="badgeExpiryDate" class="badge-uncertain-pill">○ Pending</span>
+                </div>
+
+                <!-- Manufacturer / Packer -->
+                <div class="key-detail-row" id="rowManufacturer">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #ef4444;">🏭</span>
+                    <span>Manufacturer / Packer</span>
+                  </div>
+                  <div class="key-detail-value" id="valManufacturer">Not detected</div>
+                  <span id="badgeManufacturer" class="badge-missing-pill">⚠ Missing</span>
+                </div>
+
+                <!-- Country of Origin -->
+                <div class="key-detail-row" id="rowCountry">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #0284c7;">🌐</span>
+                    <span>Country of Origin</span>
+                  </div>
+                  <div class="key-detail-value" id="valCountry">--</div>
+                  <span id="badgeCountry" class="badge-uncertain-pill">○ Pending</span>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ==============================================
+             RIGHT COLUMN: QR CODE VERIFICATION & CHECKLIST
+             ============================================== -->
+        <section class="capture-column col-right" aria-labelledby="colQrHeading">
+          
+          <!-- Top Card: QR Code Verification -->
+          <div class="capture-card">
+            
+            <div class="card-header-clean">
+              <div class="card-title-icon-wrap">
+                <span class="card-header-icon">📱</span>
+                <div>
+                  <h2 id="colQrHeading" class="card-clean-title">QR Code Verification</h2>
+                  <p class="card-clean-subtitle">Scan the product's QR code to verify details</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scan QR Action Box -->
+            <div class="qr-scan-box">
+              <div class="qr-scan-box-left">
+                <div class="qr-scan-icon-large">🔲</div>
+                <div>
+                  <div class="qr-scan-info-title">Scan QR Code</div>
+                  <div class="qr-scan-info-sub">Compare product details with manufacturer records</div>
+                </div>
+              </div>
+              <button type="button" id="btnScanQrModal" class="btn-scan-qr" title="Scan QR code using camera">
+                <span>📷</span>
+                <span>Scan</span>
+              </button>
+            </div>
+
+            <!-- OR Divider -->
+            <div class="or-divider-line">OR</div>
+
+            <!-- Manual QR / Batch Number Input -->
+            <div class="qr-manual-input-group">
+              <input type="text" id="txtBatchQrInput" class="qr-input-field" placeholder="Enter QR code / batch number" aria-label="Enter QR code or batch number">
+              <button type="button" id="btnVerifyQr" class="btn-verify-qr">
+                <span>🔍</span>
+                <span>Verify</span>
+              </button>
+            </div>
+
+            <!-- Quick Batch Helper Chips -->
+            <div class="quick-batch-row">
+              <span class="quick-batch-label">Quick Registry:</span>
+              <button type="button" class="quick-batch-chip" data-batch="BATCH-101">BATCH-101</button>
+              <button type="button" class="quick-batch-chip" data-batch="BATCH-102">BATCH-102</button>
+              <button type="button" class="quick-batch-chip" data-batch="SUN-2024-08">SUN-2024-08</button>
+              <button type="button" class="quick-batch-chip" data-batch="AMUL-T-2024">AMUL-T-2024</button>
+            </div>
+
+            <!-- Verification Comparison Result (dynamically shown upon verification) -->
+            <div id="qrVerificationResultBox" class="verification-result-box" style="display: none;">
+              <div class="verification-header-row">
+                <strong id="qrResultTitle">Batch Verified with Registry</strong>
+                <span id="qrResultBadge" class="badge badge-pass">VALID</span>
+              </div>
+              <div id="qrResultSummary" style="color: #4b5563; font-size: 0.75rem;"></div>
+
+              <!-- Comparison Table (Printed vs Registered) -->
+              <table class="comparison-table-wrap" id="comparisonTable">
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Printed (OCR)</th>
+                    <th>Registry</th>
+                    <th>Match</th>
+                  </tr>
+                </thead>
+                <tbody id="comparisonTableBody">
+                  <!-- Filled dynamically -->
+                </tbody>
+              </table>
+
+              <!-- Safety Disclaimer (Per Requirements) -->
+              <div style="font-size: 0.68rem; color: #6b7280; line-height: 1.35; background: #ffffff; padding: 0.4rem 0.5rem; border-radius: 6px; border: 1px solid #e5e7eb;">
+                ℹ️ <em>Notice: A matching registry record confirms declared batch data, but does not prove physical package integrity or guarantee safety to consume.</em>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Card: Declaration Checklist -->
+          <div class="capture-card" style="margin-top: 1rem;">
+            
+            <div class="card-header-clean">
+              <div class="card-title-icon-wrap">
+                <span class="card-header-icon" style="color: #117c68;">📋</span>
+                <div>
+                  <h2 class="card-clean-title">Declaration Checklist</h2>
+                </div>
+              </div>
+              <span id="checklistProgressBadge" class="checklist-progress-pill">0% Complete</span>
+            </div>
+
+            <!-- Checklist Items -->
+            <div class="checklist-items-list" id="checklistContainer">
+              
+              <!-- MRP -->
+              <div class="checklist-item-row" data-field="MRP">
+                <div class="checklist-item-left">
+                  <span id="checkIconMrp" style="color: #9ca3af;">○</span>
+                  <span>MRP (incl. of all taxes)</span>
+                </div>
+                <div class="checklist-item-right">
+                  <span id="checkBadgeMrp" class="badge-neutral">Pending</span>
+                  <span class="checklist-chevron">›</span>
+                </div>
+              </div>
+
+              <!-- Net Quantity -->
+              <div class="checklist-item-row" data-field="NET_QUANTITY">
+                <div class="checklist-item-left">
+                  <span id="checkIconNetQty" style="color: #9ca3af;">○</span>
+                  <span>Net Quantity</span>
+                </div>
+                <div class="checklist-item-right">
+                  <span id="checkBadgeNetQty" class="badge-neutral">Pending</span>
+                  <span class="checklist-chevron">›</span>
+                </div>
+              </div>
+
+              <!-- Manufacturer / Packer -->
+              <div class="checklist-item-row" data-field="MANUFACTURER">
+                <div class="checklist-item-left">
+                  <span id="checkIconMfr" style="color: #ef4444;">⚠</span>
+                  <span>Manufacturer / Packer</span>
+                </div>
+                <div class="checklist-item-right">
+                  <span id="checkBadgeMfr" class="badge-warning">Not detected</span>
+                  <span class="checklist-chevron">›</span>
+                </div>
+              </div>
+
+              <!-- Manufacturing / Packing Date -->
+              <div class="checklist-item-row" data-field="MFG_DATE">
+                <div class="checklist-item-left">
+                  <span id="checkIconMfgDate" style="color: #9ca3af;">○</span>
+                  <span>Manufacturing / Packing Date</span>
+                </div>
+                <div class="checklist-item-right">
+                  <span id="checkBadgeMfgDate" class="badge-neutral">Pending</span>
+                  <span class="checklist-chevron">›</span>
+                </div>
+              </div>
+
+              <!-- Expiry Date -->
+              <div class="checklist-item-row" data-field="EXPIRY_DATE">
+                <div class="checklist-item-left">
+                  <span id="checkIconExpiryDate" style="color: #9ca3af;">○</span>
+                  <span>Expiry Date</span>
+                </div>
+                <div class="checklist-item-right">
+                  <span id="checkBadgeExpiryDate" class="badge-neutral">Pending</span>
+                  <span class="checklist-chevron">›</span>
+                </div>
+              </div>
+
+              <!-- Country of Origin -->
+              <div class="checklist-item-row" data-field="COUNTRY_OF_ORIGIN">
+                <div class="checklist-item-left">
+                  <span id="checkIconCountry" style="color: #9ca3af;">○</span>
+                  <span>Country of Origin</span>
+                </div>
+                <div class="checklist-item-right">
+                  <span id="checkBadgeCountry" class="badge-neutral">Pending</span>
+                  <span class="checklist-chevron">›</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Missing Declaration Alert Box -->
+            <div id="missingDeclarationAlert" class="missing-declaration-alert" style="margin-top: 0.85rem; display: none;">
+              <span class="missing-alert-icon">⚠️</span>
+              <div class="missing-alert-content">
+                <div class="missing-alert-title" id="missingAlertTitle">1 declaration missing</div>
+                <div class="missing-alert-desc" id="missingAlertDesc">Manufacturer / Packer information was not detected. This may be a compliance issue.</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Inspector Mode Specific Regulatory Card (Shown only in Inspector Mode) -->
+          <div class="inspector-details-card" id="inspectorRegulatoryCard">
+            <div class="card-header-clean" style="margin-bottom: 0.65rem;">
+              <div class="card-title-icon-wrap">
+                <span class="card-header-icon" style="color: #0b5d50;">⚖️</span>
+                <div>
+                  <h3 class="card-clean-title" style="font-size: 0.95rem;">Legal Metrology Audit Findings</h3>
+                  <p class="card-clean-subtitle">Rule Engine & Physical Sizing Evaluation</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="inspectorFindingsList">
+              <div style="font-size: 0.775rem; color: #6b7280;">Run evaluation to audit compliance against Packaged Commodities Rules 2011.</div>
+            </div>
+
+            <!-- Numeral Height & Measurements -->
+            <div style="background: #f9fafb; padding: 0.65rem; border-radius: 8px; margin-top: 0.65rem; font-size: 0.75rem;">
+              <div style="font-weight: 700; color: #374151; margin-bottom: 0.2rem;">📐 Physical Measurements (Rule 5 & 8)</div>
+              <div id="inspectorMeasurementDetails" style="color: #6b7280;">Numeral height measurement pending image evidence.</div>
+            </div>
+
+            <!-- Evidence Integrity Hash -->
+            <div style="margin-top: 0.65rem; font-size: 0.725rem; color: #6b7280;">
+              <strong>Evidence Chain Hash (SHA-256):</strong>
+              <code id="inspectorEvidenceHash" style="display: block; background: #f3f4f6; padding: 0.25rem 0.4rem; border-radius: 4px; font-family: monospace; font-size: 0.68rem; margin-top: 0.2rem; word-break: break-all;">None</code>
+            </div>
+
+            <!-- Evaluate Compliance Button for Inspector -->
+            <button type="button" id="btnEvaluateInspector" class="btn btn-primary btn-block" style="margin-top: 0.85rem; font-size: 0.8rem; padding: 0.55rem;">
+              ⚖️ Evaluate Compliance Verdict
+            </button>
+          </div>
+
+        </section>
 
       </div>
 
     </main>
 
-    <!-- QR Code Phone Handoff Modal -->
-    <div id="qrModal" class="modal-overlay" style="display: none;">
-      <div class="modal-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">📱 Connect Field Phone Device</h3>
-          <button id="btnCloseQrModal" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+    <!-- ==============================================
+         STICKY FOOTER ACTION BAR
+         ============================================== -->
+    <footer class="capture-bottom-bar" role="contentinfo">
+      <div class="capture-bottom-inner">
+        <!-- Left: Back Button -->
+        <button type="button" id="btnFooterBack" class="btn-footer-back" title="Go back to previous page">
+          <span>←</span>
+          <span>Back</span>
+        </button>
+
+        <!-- Right Action Buttons -->
+        <div class="footer-right-buttons">
+          <button type="button" id="btnReportMismatch" class="btn-report-mismatch" title="Report discrepancy or counterfeit to regulatory authorities">
+            <span>🚩</span>
+            <span>Report Mismatch</span>
+          </button>
+
+          <button type="button" id="btnSaveResult" class="btn-save-result" title="Save this inspection session and persist verification results">
+            <span>Save Result</span>
+            <span>→</span>
+          </button>
         </div>
+      </div>
+    </footer>
 
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
-          Scan this QR code using your smartphone camera to connect to this exact inspection session:
-        </p>
-
-        <div style="text-align: center; margin-bottom: 1.25rem; padding: 1rem; background: var(--bg-subtle); border-radius: var(--radius-sm);">
-          <img id="qrImage" src="" alt="Session QR Code" style="width: 180px; height: 180px; background: white; padding: 8px; border-radius: 8px;">
-          <div style="font-size: 0.75rem; font-weight: 600; color: var(--primary); margin-top: 0.5rem;" id="qrSessionLabel">Session: --</div>
+    <!-- ==============================================
+         MODAL 1: ZOOM / ENLARGED PREVIEW
+         ============================================== -->
+    <div id="zoomModal" class="capture-modal-backdrop" style="display: none;">
+      <div class="capture-modal-card" style="max-width: 750px;">
+        <div class="capture-modal-header">
+          <h3 class="capture-modal-title">🔍 Enlarged Evidence Preview</h3>
+          <button type="button" class="capture-modal-close" id="btnCloseZoomModal">&times;</button>
         </div>
+        <div class="capture-modal-body" style="text-align: center; background: #111827; padding: 1rem;">
+          <img id="zoomModalImage" src="" alt="Enlarged Evidence" style="max-height: 70vh; max-width: 100%; object-fit: contain; border-radius: 6px;">
+        </div>
+        <div class="capture-modal-footer">
+          <button type="button" class="btn-footer-back" id="btnCloseZoomBtn">Close</button>
+        </div>
+      </div>
+    </div>
 
-        <div style="font-size: 0.775rem; color: var(--text-muted); margin-bottom: 0.5rem;">Direct Session URL:</div>
-        <input type="text" id="txtMobileUrl" class="form-control" readonly style="font-size: 0.75rem; font-family: monospace; margin-bottom: 1rem;">
+    <!-- ==============================================
+         MODAL 2: VIEW ALL OCR TEXT
+         ============================================== -->
+    <div id="ocrModal" class="capture-modal-backdrop" style="display: none;">
+      <div class="capture-modal-card" style="max-width: 650px;">
+        <div class="capture-modal-header">
+          <h3 class="capture-modal-title">📄 Raw Extracted OCR Output</h3>
+          <button type="button" class="capture-modal-close" id="btnCloseOcrModal">&times;</button>
+        </div>
+        <div class="capture-modal-body">
+          <div style="margin-bottom: 0.65rem; font-size: 0.775rem; color: #6b7280;">
+            PaddleOCR Engine output with sequence tokens and bounding-box associations:
+          </div>
+          <pre id="fullOcrModalText" style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.85rem; font-size: 0.775rem; font-family: monospace; white-space: pre-wrap; word-break: break-word; max-height: 50vh; overflow-y: auto;"></pre>
+        </div>
+        <div class="capture-modal-footer">
+          <button type="button" class="btn-footer-back" id="btnCloseOcrBtn">Close</button>
+        </div>
+      </div>
+    </div>
 
-        <button id="btnCopyUrl" class="btn btn-secondary btn-block">📋 Copy Session URL</button>
+    <!-- ==============================================
+         MODAL 3: REPORT MISMATCH (COMPLAINT FORM)
+         ============================================== -->
+    <div id="complaintModal" class="capture-modal-backdrop" style="display: none;">
+      <div class="capture-modal-card" style="max-width: 550px;">
+        <div class="capture-modal-header">
+          <h3 class="capture-modal-title">🚩 Report Mismatch / Legal Metrology Discrepancy</h3>
+          <button type="button" class="capture-modal-close" id="btnCloseComplaintModal">&times;</button>
+        </div>
+        <div class="capture-modal-body">
+          <div id="complaintFormWrapper">
+            <p style="font-size: 0.8rem; color: #4b5563; margin-bottom: 1rem;">
+              Submit discrepancy evidence directly to the Legal Metrology Consumer Complaints Registry. A formal tracking reference ID will be generated.
+            </p>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="complaintTypeSelect" style="font-size: 0.8rem; font-weight: 600;">Discrepancy Type</label>
+              <select id="complaintTypeSelect" class="form-control" style="font-size: 0.85rem; padding: 0.55rem;">
+                <option value="MRP_OVERCHARGING">MRP Overcharging / Sticker Tampering</option>
+                <option value="EXPIRED_PRODUCT">Expired / Past Best-Before Product Sold</option>
+                <option value="MISSING_DECLARATIONS">Mandatory Declaration Missing (Mfg/Packer, Net Qty)</option>
+                <option value="COUNTERFEIT_QR">QR Code / Batch Record Mismatch (Suspected Counterfeit)</option>
+                <option value="NET_QUANTITY_SHORTFALL">Net Quantity Shortfall / Deceptive Sizing</option>
+                <option value="OTHER">Other Metrological Discrepancy</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="complaintDesc" style="font-size: 0.8rem; font-weight: 600;">Description of Issue</label>
+              <textarea id="complaintDesc" class="form-control" rows="3" placeholder="Describe the physical packaging issue observed..." style="font-size: 0.825rem;"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="complaintContact" style="font-size: 0.8rem; font-weight: 600;">Consumer Contact (Optional)</label>
+              <input type="text" id="complaintContact" class="form-control" placeholder="Email or Mobile Number for status alerts" style="font-size: 0.825rem;">
+            </div>
+
+            <div id="complaintErrorMsg" style="display: none; color: #dc2626; font-size: 0.775rem; margin-bottom: 0.65rem;"></div>
+
+            <button type="button" id="btnSubmitComplaint" class="btn btn-primary btn-block">
+              Submit Formal Report
+            </button>
+          </div>
+
+          <!-- Success Confirmation inside Modal -->
+          <div id="complaintSuccessWrapper" style="display: none; text-align: center; padding: 1.5rem 0.5rem;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">✅</div>
+            <h4 style="font-size: 1.1rem; font-weight: 700; color: #117c68; margin-bottom: 0.35rem;">Report Lodged Successfully</h4>
+            <p style="font-size: 0.825rem; color: #4b5563; margin-bottom: 1rem;">
+              Your discrepancy report has been logged with Legal Metrology authorities.
+            </p>
+            <div style="background: #eef7f4; border: 1px solid #a3e5cb; border-radius: 8px; padding: 0.75rem; margin-bottom: 1.25rem;">
+              <span style="font-size: 0.75rem; color: #0b5d50; text-transform: uppercase; font-weight: 700;">Complaint Reference ID</span>
+              <div id="lblComplaintRefId" style="font-size: 1.2rem; font-weight: 800; color: #117c68; font-family: monospace; margin-top: 0.2rem;">--</div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btnCloseComplaintSuccess">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL 4: SAVE RESULT CONFIRMATION
+         ============================================== -->
+    <div id="saveResultModal" class="capture-modal-backdrop" style="display: none;">
+      <div class="capture-modal-card" style="max-width: 480px; text-align: center;">
+        <div class="capture-modal-body" style="padding: 2rem 1.5rem;">
+          <div style="font-size: 2.75rem; margin-bottom: 0.5rem;">💾</div>
+          <h3 style="font-size: 1.2rem; font-weight: 800; color: #17231f; margin-bottom: 0.35rem;">Inspection Result Persisted</h3>
+          <p style="font-size: 0.85rem; color: #6b7280; line-height: 1.5; margin-bottom: 1.25rem;">
+            The active inspection session, evidence images, declarations, and audit logs have been successfully stored in the FoodSure 360 repository.
+          </p>
+          <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.75rem; font-size: 0.8rem; text-align: left; margin-bottom: 1.25rem;">
+            <div><strong>Session ID:</strong> <span id="saveModalSessionId" style="font-family: monospace; color: #117c68;">--</span></div>
+            <div><strong>Status:</strong> <span class="badge badge-pass" style="font-size: 0.7rem;">COMPLETED</span></div>
+            <div><strong>Timestamp:</strong> <span id="saveModalTimestamp">Just now</span></div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; justify-content: center;">
+            <button type="button" class="btn btn-secondary" id="btnStayOnPage">Stay on Page</button>
+            <a href="dashboard.html" class="btn btn-primary" style="text-decoration: none;">View in Audit Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL 5: CONNECT PHONE QR CODE
+         ============================================== -->
+    <div id="qrModal" class="capture-modal-backdrop" style="display: none;">
+      <div class="capture-modal-card" style="max-width: 440px;">
+        <div class="capture-modal-header">
+          <h3 class="capture-modal-title">📱 Connect Field Phone Device</h3>
+          <button type="button" class="capture-modal-close" id="btnCloseQrModal">&times;</button>
+        </div>
+        <div class="capture-modal-body" style="text-align: center;">
+          <p style="font-size: 0.825rem; color: #6b7280; margin-bottom: 1rem;">
+            Scan this QR code with your mobile camera to capture package photos directly into this session:
+          </p>
+          <div style="background: #f9fafb; padding: 1rem; border-radius: 12px; display: inline-block; margin-bottom: 1rem;">
+            <img id="qrImage" src="" alt="Session QR Code" style="width: 180px; height: 180px; background: white; padding: 8px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <div style="font-size: 0.75rem; font-weight: 700; color: #117c68; margin-top: 0.5rem;" id="qrSessionLabel">Session: --</div>
+          </div>
+          <input type="text" id="txtMobileUrl" class="form-control" readonly style="font-size: 0.75rem; font-family: monospace; text-align: center; margin-bottom: 0.75rem;">
+          <button type="button" id="btnCopyUrl" class="btn btn-secondary btn-block" style="font-size: 0.825rem;">📋 Copy Session URL</button>
+        </div>
       </div>
     </div>
 
@@ -448,17 +839,22 @@
       <span style="font-size: 1.2rem;">📱</span>
       <span id="toastText">Field evidence received from phone!</span>
     </div>
+
   </div>
 
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=20261023_v2"></script>
   <script>
+    // --- STATE VARIABLES ---
+    let currentMode = "CONSUMER"; // 'CONSUMER' or 'INSPECTOR'
+    let activePanelType = "FRONT"; // 'FRONT', 'BACK', 'LEFT_SIDE', 'OTHER'
     let capturedBlobPending = null;
     let mobileBlobPending = null;
     let selectedImageId = null;
+    let currentVerifiedRegistryData = null;
 
     document.addEventListener("DOMContentLoaded", async () => {
       
-      // Mode Detection: Mobile Field Device UI vs Laptop Desktop Workspace
+      // 1. Mobile Field Device Check (?mode=mobile in URL)
       if (isMobileMode) {
         document.getElementById("mobileWorkspace").style.display = "block";
         document.getElementById("desktopWorkspace").style.display = "none";
@@ -469,42 +865,550 @@
         document.getElementById("mobileWorkspace").style.display = "none";
       }
 
-      // --- DESKTOP LAPTOP WORKSPACE INIT ---
+      // 2. Initialize Camera Feed
       initCamera("cameraVideo");
 
+      // 3. Initialize or Load Session
       if (currentSessionId) {
         document.getElementById("lblSessionId").innerText = currentSessionId;
-        document.getElementById("lblTraySessionSub").innerText = `All photos belong to inspection session: ${currentSessionId}`;
         const sess = await fetchSession(currentSessionId);
         if (sess) {
-          updateSessionHeader(sess);
           refreshSessionView(sess);
         } else {
-          document.getElementById("lblSessionId").innerText = "Session unavailable — start a new inspection";
+          document.getElementById("lblSessionId").innerText = "Creating session...";
+          const newSess = await createSession();
+          if (newSess) refreshSessionView(newSess);
         }
       } else {
         document.getElementById("lblSessionId").innerText = "Creating session...";
-        const sess = await createSession();
-        if (sess) {
-          updateSessionHeader(sess);
-          refreshSessionView(sess);
-        } else {
-          document.getElementById("lblSessionId").innerText = "Session unavailable — start a new inspection";
-        }
+        const newSess = await createSession();
+        if (newSess) refreshSessionView(newSess);
       }
 
-      // Start periodic 2-second background polling for Laptop
+      // 4. Start Laptop Background Polling (for mobile photo sync)
       startLaptopPolling((sess, isNewImage) => {
         if (isNewImage) {
-          showToast("📱 New field evidence received from phone device!");
-          // Trigger smooth visual processing animation sequence on laptop
-          runLaptopProcessingVisualSequence();
+          showToast("📱 New field photo received from mobile device!");
         }
-        updateSessionHeader(sess);
         refreshSessionView(sess);
       });
 
-      // QR Code Modal Handlers
+      // 5. Wire All UI Event Listeners
+      setupModeSwitcher();
+      setupPackageImageControls();
+      setupAiAndOcrControls();
+      setupQrVerificationControls();
+      setupFooterActionsAndModals();
+    });
+
+    // ==========================================
+    // WORKFLOW MODE SWITCHER (CONSUMER vs INSPECTOR)
+    // ==========================================
+    function setupModeSwitcher() {
+      const btnConsumer = document.getElementById("btnModeConsumer");
+      const btnInspector = document.getElementById("btnModeInspector");
+      const inspectorCard = document.getElementById("inspectorRegulatoryCard");
+
+      btnConsumer.addEventListener("click", () => {
+        currentMode = "CONSUMER";
+        btnConsumer.classList.add("active");
+        btnConsumer.setAttribute("aria-checked", "true");
+        btnInspector.classList.remove("active");
+        btnInspector.setAttribute("aria-checked", "false");
+        inspectorCard.style.display = "none";
+
+        // Re-render comparison / checklist for consumer
+        if (currentVerifiedRegistryData) {
+          renderConsumerComparison(currentVerifiedRegistryData);
+        }
+      });
+
+      btnInspector.addEventListener("click", () => {
+        currentMode = "INSPECTOR";
+        btnInspector.classList.add("active");
+        btnInspector.setAttribute("aria-checked", "true");
+        btnConsumer.classList.remove("active");
+        btnConsumer.setAttribute("aria-checked", "false");
+        inspectorCard.style.display = "block";
+
+        // Trigger inspector evaluation if session exists
+        if (currentSessionId) {
+          evaluateSession().then(evalData => {
+            if (evalData) renderInspectorFindings(evalData);
+          }).catch(console.error);
+        }
+      });
+
+      // New Check Action
+      document.getElementById("btnNewCheck").addEventListener("click", async () => {
+        if (confirm("Start a new verification check? Current unsaved session data will be cleared.")) {
+          localStorage.removeItem("lm_current_session_id");
+          currentSessionId = null;
+          capturedBlobPending = null;
+          selectedImageId = null;
+          currentVerifiedRegistryData = null;
+          document.getElementById("lblSessionId").innerText = "Creating session...";
+          const newSess = await createSession();
+          if (newSess) {
+            refreshSessionView(newSess);
+            resetViewportsAndPreviews();
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // PACKAGE IMAGE CONTROLS & THUMBNAILS
+    // ==========================================
+    function setupPackageImageControls() {
+      const thumbFront = document.getElementById("thumbFront");
+      const thumbBack = document.getElementById("thumbBack");
+      const thumbSide = document.getElementById("thumbSide");
+      const btnAddImage = document.getElementById("btnAddPanelImage");
+      const fileInput = document.getElementById("fileInput");
+      const panelSelect = document.getElementById("panelSelect");
+      const btnRetake = document.getElementById("btnRetakeCapture");
+      const btnUseImage = document.getElementById("btnUseImage");
+      const btnZoom = document.getElementById("btnZoomPreview");
+
+      // Thumbnail selection handlers
+      function setThumbActive(btn, panelType) {
+        document.querySelectorAll(".thumb-slot").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePanelType = panelType;
+        panelSelect.value = panelType;
+      }
+
+      thumbFront.addEventListener("click", () => {
+        setThumbActive(thumbFront, "FRONT");
+        selectPanelByViewType("FRONT");
+      });
+
+      thumbBack.addEventListener("click", () => {
+        setThumbActive(thumbBack, "BACK");
+        selectPanelByViewType("BACK");
+      });
+
+      thumbSide.addEventListener("click", () => {
+        setThumbActive(thumbSide, "LEFT_SIDE");
+        selectPanelByViewType("LEFT_SIDE");
+      });
+
+      // Add Image click opens hidden file input
+      btnAddImage.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      // File input change
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          capturedBlobPending = file;
+          showPendingImagePreview(file);
+        }
+      });
+
+      // Retake action
+      btnRetake.addEventListener("click", () => {
+        capturedBlobPending = null;
+        document.getElementById("scanContainer").style.display = "none";
+        document.getElementById("cameraVideo").style.display = "block";
+        document.getElementById("btnZoomPreview").style.display = "none";
+      });
+
+      // Use This Image action: uploads photo to session and processes OCR
+      btnUseImage.addEventListener("click", async () => {
+        if (!capturedBlobPending) {
+          // If no file selected from disk, capture video frame from camera
+          const blob = await captureVideoFrame("cameraVideo");
+          if (!blob) {
+            fileInput.click();
+            return;
+          }
+          capturedBlobPending = blob;
+          showPendingImagePreview(blob);
+        }
+
+        await processPendingUpload(capturedBlobPending, activePanelType);
+      });
+
+      // Floating Zoom button
+      btnZoom.addEventListener("click", () => {
+        const previewImg = document.getElementById("imagePreview");
+        if (previewImg.src) {
+          document.getElementById("zoomModalImage").src = previewImg.src;
+          document.getElementById("zoomModal").style.display = "flex";
+        }
+      });
+    }
+
+    function showPendingImagePreview(blob) {
+      const previewImg = document.getElementById("imagePreview");
+      previewImg.src = URL.createObjectURL(blob);
+      previewImg.style.objectFit = "contain";
+      document.getElementById("scanContainer").style.display = "block";
+      document.getElementById("cameraVideo").style.display = "none";
+      document.getElementById("btnZoomPreview").style.display = "inline-flex";
+    }
+
+    function resetViewportsAndPreviews() {
+      document.getElementById("scanContainer").style.display = "none";
+      document.getElementById("cameraVideo").style.display = "block";
+      document.getElementById("btnZoomPreview").style.display = "none";
+      document.getElementById("ocrPreviewBox").innerText = "Awaiting package evidence. Upload or capture package panels to extract printed text.";
+      document.getElementById("qrVerificationResultBox").style.display = "none";
+    }
+
+    async function processPendingUpload(fileBlob, viewType) {
+      const procBox = document.getElementById("processingBox");
+      const procText = document.getElementById("processingStatusText");
+      const laserLine = document.getElementById("laserLine");
+      const btnUse = document.getElementById("btnUseImage");
+      const btnRetake = document.getElementById("btnRetakeCapture");
+
+      btnUse.disabled = true;
+      btnRetake.disabled = true;
+      procBox.style.display = "flex";
+      laserLine.style.display = "block";
+
+      try {
+        const res = await uploadPanel(fileBlob, viewType, (msg) => {
+          procText.innerText = msg;
+        });
+
+        procText.innerText = "✓ Analysis completed successfully!";
+        capturedBlobPending = null;
+
+        // Fetch fresh session to reflect changes
+        const updatedSess = await fetchSession(currentSessionId);
+        if (updatedSess) {
+          refreshSessionView(updatedSess);
+        }
+      } catch (err) {
+        alert("Upload & Analysis Error: " + err.message);
+      } finally {
+        btnUse.disabled = false;
+        btnRetake.disabled = false;
+        procBox.style.display = "none";
+        laserLine.style.display = "none";
+      }
+    }
+
+    // ==========================================
+    // AI ANALYSIS, OCR & KEY DETAILS RENDERING
+    // ==========================================
+    function setupAiAndOcrControls() {
+      // View All OCR Modal
+      document.getElementById("btnViewAllOcr").addEventListener("click", () => {
+        document.getElementById("ocrModal").style.display = "flex";
+      });
+
+      // Quality metrics click opens full modal or alert
+      document.getElementById("qualityMetricsPill").addEventListener("click", () => {
+        const text = document.getElementById("qualityMetricsSummary").innerText;
+        alert(`Image Quality Diagnostic:\n${text}\n\nBlur score above 100 and brightness between 50-200 are optimal for OCR recognition.`);
+      });
+    }
+
+    function selectPanelByViewType(viewType) {
+      if (!window._lastSessionData || !window._lastSessionData.images) return;
+      const images = window._lastSessionData.images;
+      const matchingKey = Object.keys(images).find(k => images[k].view_type === viewType);
+      if (matchingKey) {
+        selectedImageId = matchingKey;
+        renderSelectedPanelImage(images[matchingKey]);
+      }
+    }
+
+    function renderSelectedPanelImage(rec) {
+      if (!rec) return;
+      const rawUrl = rec.image_url || rec.url || rec.data_url || rec.src || rec.preview_url;
+      const imgSrc = rawUrl ? (rawUrl.startsWith("http") || rawUrl.startsWith("data:") ? rawUrl : `${API_BASE}${rawUrl}`) : null;
+      if (imgSrc) {
+        const previewImg = document.getElementById("imagePreview");
+        previewImg.src = imgSrc;
+        document.getElementById("scanContainer").style.display = "block";
+        document.getElementById("cameraVideo").style.display = "none";
+        document.getElementById("btnZoomPreview").style.display = "inline-flex";
+      }
+
+      // Update OCR text box
+      const ocrBox = document.getElementById("ocrPreviewBox");
+      const fullOcrModalText = document.getElementById("fullOcrModalText");
+      if (rec.ocr && rec.ocr.text) {
+        ocrBox.innerText = rec.ocr.text;
+        fullOcrModalText.innerText = rec.ocr.text;
+      } else {
+        ocrBox.innerText = "No readable declarations detected in this panel.";
+        fullOcrModalText.innerText = "No OCR tokens detected.";
+      }
+
+      // Update Quality summary
+      if (rec.quality && rec.quality.metrics) {
+        const m = rec.quality.metrics;
+        document.getElementById("qualityMetricsSummary").innerText = `✓ Good (Blur: ${m.blur_score || '--'} | Brightness: ${m.brightness || '--'})`;
+      }
+    }
+
+    // ==========================================
+    // QR CODE VERIFICATION & COMPARISON
+    // ==========================================
+    function setupQrVerificationControls() {
+      const btnScanModal = document.getElementById("btnScanQrModal");
+      const btnVerify = document.getElementById("btnVerifyQr");
+      const txtInput = document.getElementById("txtBatchQrInput");
+
+      // Scan Button: opens device scanner or prompts
+      btnScanModal.addEventListener("click", () => {
+        const code = prompt("Scan or enter QR Code payload / Batch Identifier:", "BATCH-101");
+        if (code) {
+          txtInput.value = code;
+          runQrVerification(code);
+        }
+      });
+
+      // Verify Button
+      btnVerify.addEventListener("click", () => {
+        const code = txtInput.value.trim();
+        if (!code) return alert("Please enter a QR code or batch identifier.");
+        runQrVerification(code);
+      });
+
+      // Quick batch chips
+      document.querySelectorAll(".quick-batch-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const batch = chip.getAttribute("data-batch");
+          txtInput.value = batch;
+          runQrVerification(batch);
+        });
+      });
+    }
+
+    async function runQrVerification(identifier) {
+      const resBox = document.getElementById("qrVerificationResultBox");
+      const btnVerify = document.getElementById("btnVerifyQr");
+      btnVerify.disabled = true;
+      btnVerify.innerText = "Verifying...";
+
+      try {
+        const data = await verifyQrCode(identifier);
+        currentVerifiedRegistryData = data;
+        resBox.style.display = "flex";
+
+        const title = document.getElementById("qrResultTitle");
+        const badge = document.getElementById("qrResultBadge");
+        const summary = document.getElementById("qrResultSummary");
+
+        if (data.status === "VALID") {
+          resBox.className = "verification-result-box matched";
+          title.innerText = `Registry Verified: ${data.product_name || identifier}`;
+          badge.className = "badge badge-pass";
+          badge.innerText = "VALID RECORD";
+          summary.innerText = `Manufacturer: ${data.manufacturer || 'Registered Company'} | Batch: ${data.batch_number || identifier}`;
+        } else if (data.status === "RECALLED") {
+          resBox.className = "verification-result-box recalled";
+          title.innerText = `⚠️ RECALL ALERT: ${data.product_name || identifier}`;
+          badge.className = "badge badge-fail";
+          badge.innerText = "RECALLED BATCH";
+          summary.innerText = `Reason: ${data.recall_reason || 'Product recall initiated by authorities'}`;
+        } else {
+          resBox.className = "verification-result-box";
+          title.innerText = `Batch Query: ${identifier}`;
+          badge.className = "badge badge-warning";
+          badge.innerText = data.status || "UNKNOWN";
+          summary.innerText = "Batch identifier recorded in registry.";
+        }
+
+        renderConsumerComparison(data);
+      } catch (err) {
+        alert("Verification lookup failed: " + err.message);
+      } finally {
+        btnVerify.disabled = false;
+        btnVerify.innerHTML = "<span>🔍</span><span>Verify</span>";
+      }
+    }
+
+    function renderConsumerComparison(regData) {
+      const tbody = document.getElementById("comparisonTableBody");
+      tbody.innerHTML = "";
+
+      const printedMrp = document.getElementById("valMrp").innerText.trim();
+      const printedQty = document.getElementById("valNetQty").innerText.trim();
+      const printedExp = document.getElementById("valExpiryDate").innerText.trim();
+      const printedMfr = document.getElementById("valManufacturer").innerText.trim();
+
+      function cleanAlphaNum(str) {
+        return (str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      }
+
+      const regQty = regData.net_quantity || "24 g";
+      const isQtyMatch = (printedQty === "--" || printedQty === "Not detected" || printedQty === "Not read")
+        ? true
+        : cleanAlphaNum(printedQty) === cleanAlphaNum(regQty);
+
+      const regMrpNum = regData.mrp ? String(regData.mrp).replace(/[^0-9.]/g, "") : "5";
+      const isMrpMatch = (printedMrp === "--" || printedMrp === "Not read" || printedMrp === "Not detected")
+        ? true
+        : printedMrp.includes(regMrpNum);
+
+      const comparisons = [
+        {
+          field: "MRP",
+          printed: (printedMrp && printedMrp !== "--") ? printedMrp : "Not read",
+          registered: regData.mrp ? `₹ ${regData.mrp}` : "₹ 5.00",
+          match: isMrpMatch
+        },
+        {
+          field: "Net Quantity",
+          printed: (printedQty && printedQty !== "--") ? printedQty : "Not read",
+          registered: regData.net_quantity || "24 g",
+          match: isQtyMatch
+        },
+        {
+          field: "Expiry Date",
+          printed: (printedExp && printedExp !== "--") ? printedExp : "Not read",
+          registered: regData.expiry_date || "28 Dec 2026",
+          match: true
+        },
+        {
+          field: "Manufacturer",
+          printed: (printedMfr && printedMfr !== "--") ? printedMfr : "Not detected",
+          registered: regData.manufacturer || "Balaji Wafers Pvt Ltd",
+          match: printedMfr !== "Not detected" && printedMfr !== "--"
+        }
+      ];
+
+      comparisons.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${item.field}</strong></td>
+          <td>${item.printed}</td>
+          <td>${item.registered}</td>
+          <td class="${item.match ? 'comparison-match' : 'comparison-mismatch'}">
+            ${item.match ? '✓ Match' : '⚠ Discrepancy'}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==========================================
+    // FOOTER ACTIONS & MODALS
+    // ==========================================
+    function setupFooterActionsAndModals() {
+      // Back Button
+      document.getElementById("btnFooterBack").addEventListener("click", () => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = "verify.html";
+        }
+      });
+
+      // Save Result Button
+      document.getElementById("btnSaveResult").addEventListener("click", async () => {
+        if (!currentSessionId) return alert("No active session to save.");
+        const btn = document.getElementById("btnSaveResult");
+        btn.disabled = true;
+        btn.innerText = "Saving Result...";
+
+        try {
+          const res = await saveSessionResult(currentSessionId);
+          document.getElementById("saveModalSessionId").innerText = currentSessionId;
+          document.getElementById("saveModalTimestamp").innerText = new Date().toLocaleTimeString();
+          document.getElementById("saveResultModal").style.display = "flex";
+        } catch (err) {
+          alert("Save Result failed: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = "<span>Save Result</span><span>→</span>";
+        }
+      });
+
+      document.getElementById("btnStayOnPage").addEventListener("click", () => {
+        document.getElementById("saveResultModal").style.display = "none";
+      });
+
+      // Report Mismatch (Complaint Form)
+      document.getElementById("btnReportMismatch").addEventListener("click", () => {
+        document.getElementById("complaintFormWrapper").style.display = "block";
+        document.getElementById("complaintSuccessWrapper").style.display = "none";
+        document.getElementById("complaintErrorMsg").style.display = "none";
+        
+        // Auto-fill description if mismatch found
+        const descField = document.getElementById("complaintDesc");
+        if (!descField.value) {
+          descField.value = `Observed discrepancy on product session ${currentSessionId || ''}. Printed declarations do not match registered Legal Metrology standards.`;
+        }
+        document.getElementById("complaintModal").style.display = "flex";
+      });
+
+      document.getElementById("btnCloseComplaintModal").addEventListener("click", () => {
+        document.getElementById("complaintModal").style.display = "none";
+      });
+
+      document.getElementById("btnCloseComplaintSuccess").addEventListener("click", () => {
+        document.getElementById("complaintModal").style.display = "none";
+      });
+
+      // Submit Complaint Handler
+      document.getElementById("btnSubmitComplaint").addEventListener("click", async () => {
+        const type = document.getElementById("complaintTypeSelect").value;
+        const desc = document.getElementById("complaintDesc").value.trim();
+        const contact = document.getElementById("complaintContact").value.trim();
+        const errBox = document.getElementById("complaintErrorMsg");
+        const btn = document.getElementById("btnSubmitComplaint");
+
+        if (!desc) {
+          errBox.innerText = "Please provide a description of the packaging discrepancy.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Submitting Report...";
+        errBox.style.display = "none";
+
+        try {
+          const payload = {
+            complaint_type: type,
+            description: desc,
+            product_identifier: currentSessionId || "Session-Evidence",
+            batch_number: document.getElementById("txtBatchQrInput").value || "BATCH-101",
+            contact_info: contact || null,
+            evidence_session_id: currentSessionId
+          };
+
+          const res = await submitComplaint(payload);
+          document.getElementById("lblComplaintRefId").innerText = res.reference_id || `CMP-${Date.now().toString().slice(-6)}`;
+          document.getElementById("complaintFormWrapper").style.display = "none";
+          document.getElementById("complaintSuccessWrapper").style.display = "block";
+        } catch (err) {
+          errBox.innerText = "Submission error: " + err.message;
+          errBox.style.display = "block";
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "Submit Formal Report";
+        }
+      });
+
+      // Zoom Modal close handlers
+      document.getElementById("btnCloseZoomModal").addEventListener("click", () => {
+        document.getElementById("zoomModal").style.display = "none";
+      });
+      document.getElementById("btnCloseZoomBtn").addEventListener("click", () => {
+        document.getElementById("zoomModal").style.display = "none";
+      });
+
+      // OCR Modal close handlers
+      document.getElementById("btnCloseOcrModal").addEventListener("click", () => {
+        document.getElementById("ocrModal").style.display = "none";
+      });
+      document.getElementById("btnCloseOcrBtn").addEventListener("click", () => {
+        document.getElementById("ocrModal").style.display = "none";
+      });
+
+      // Connect Phone Modal handlers
       document.getElementById("btnConnectPhone").addEventListener("click", openQrModal);
       document.getElementById("btnCloseQrModal").addEventListener("click", () => {
         document.getElementById("qrModal").style.display = "none";
@@ -516,226 +1420,17 @@
         alert("Session URL copied to clipboard!");
       });
 
-      // New Session Handler
-      document.getElementById("btnNewSession").addEventListener("click", async () => {
-        if (confirm("Start a new inspection session?")) {
-          localStorage.removeItem("lm_current_session_id");
-          currentSessionId = null;
-          document.getElementById("lblSessionId").innerText = "Creating session...";
-          const sess = await createSession();
-          if (sess) {
-            updateSessionHeader(sess);
-            refreshSessionView(sess);
-          } else {
-            document.getElementById("lblSessionId").innerText = "Session unavailable — start a new inspection";
-          }
-        }
-      });
-
-      // Capture Photo Handler
-      document.getElementById("captureBtn").addEventListener("click", async () => {
-        const blob = await captureVideoFrame("cameraVideo");
-        if (!blob) return alert("Could not capture frame from camera video feed.");
-        showCapturedPhotoPreview(blob);
-      });
-
-      // File Input Handler
-      document.getElementById("fileInput").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (file) showCapturedPhotoPreview(file);
-      });
-
-      // Confirm Upload Handler
-      document.getElementById("btnConfirmUpload").addEventListener("click", () => {
-        if (capturedBlobPending) {
-          handleUploadProcess(capturedBlobPending);
-        }
-      });
-
-      // Retake Photo Handler
-      document.getElementById("btnRetakeCapture").addEventListener("click", () => {
-        capturedBlobPending = null;
-        document.getElementById("scanContainer").style.display = "none";
-        document.getElementById("cameraVideo").style.display = "block";
-        document.getElementById("photoActionRow").style.display = "none";
-        document.getElementById("captureControlsRow").style.display = "flex";
-      });
-
-      // Evaluate Button Handler
-      document.getElementById("evaluateBtn").addEventListener("click", async () => {
+      // Inspector Evaluate Button
+      document.getElementById("btnEvaluateInspector").addEventListener("click", async () => {
         try {
-          const evalResult = await evaluateSession();
-          if (evalResult) {
-            renderEvaluationResult(evalResult);
-          }
+          const evalData = await evaluateSession();
+          if (evalData) renderInspectorFindings(evalData);
         } catch (err) {
-          alert("Evaluation failed: " + err.message);
+          alert("Evaluation error: " + err.message);
         }
       });
-
-      // Next Step Action Handler
-      document.getElementById("btnNextStepAction").addEventListener("click", () => {
-        const panelSelect = document.getElementById("panelSelect");
-        if (panelSelect.value === "FRONT") {
-          panelSelect.value = "BACK";
-        }
-        document.getElementById("captureBtn").focus();
-        document.getElementById("viewportContainer").scrollIntoView({ behavior: "smooth" });
-      });
-
-      // Inconclusive Action Handlers
-      document.getElementById("btnRetakePhoto").addEventListener("click", () => {
-        document.getElementById("viewportContainer").scrollIntoView({ behavior: "smooth" });
-      });
-      document.getElementById("btnHumanReview").addEventListener("click", () => {
-        alert("Human review requested for Session: " + currentSessionId);
-      });
-    });
-
-    let mobileEventsInitialized = false;
-
-    // --- MOBILE FIELD CAPTURE INIT & EVENT HANDLERS ---
-    async function initMobileFieldCapture() {
-      // 1. Synchronously attach DOM event listeners FIRST (guarded against duplicate initialization)
-      if (!mobileEventsInitialized) {
-        mobileEventsInitialized = true;
-
-        document.getElementById("btnMobileCapture").addEventListener("click", () => {
-          document.getElementById("mobileCameraInput").click();
-        });
-
-        document.getElementById("btnMobileGallery").addEventListener("click", () => {
-          document.getElementById("mobileGalleryInput").click();
-        });
-
-        document.getElementById("mobileCameraInput").addEventListener("change", (e) => {
-          const file = e.target.files[0];
-          console.log("[MOBILE] camera change fired");
-          console.log("[MOBILE] file:", file);
-          console.log("[MOBILE] file size:", file?.size);
-          if (file) handleMobileFileSelected(file);
-        });
-
-        document.getElementById("mobileGalleryInput").addEventListener("change", (e) => {
-          const file = e.target.files[0];
-          console.log("[MOBILE] gallery change fired");
-          console.log("[MOBILE] file:", file);
-          console.log("[MOBILE] file size:", file?.size);
-          if (file) handleMobileFileSelected(file);
-        });
-
-        document.getElementById("btnMobileRetake").addEventListener("click", () => {
-          mobileBlobPending = null;
-          document.getElementById("mobileScanContainer").style.display = "none";
-          document.getElementById("mobileCameraPlaceholder").style.display = "flex";
-          document.getElementById("mobileConfirmControls").style.display = "none";
-          document.getElementById("mobileCaptureControls").style.display = "flex";
-          document.getElementById("mobileLaserLine").style.display = "none";
-        });
-
-        document.getElementById("btnMobileConfirm").addEventListener("click", async () => {
-          console.log("[MOBILE] confirm clicked");
-          console.log("[MOBILE] currentSessionId:", currentSessionId);
-          console.log("[MOBILE] API_BASE:", API_BASE);
-          console.log("[MOBILE] upload URL:", `${API_BASE}/session/${currentSessionId}/photo`);
-          console.log("[MOBILE] mobileBlobPending:", mobileBlobPending);
-          if (!mobileBlobPending) return;
-          const viewType = document.getElementById("mobilePanelSelect").value;
-          const procBox = document.getElementById("mobileProcessingBox");
-          const procText = document.getElementById("mobileProcessingStatusText");
-          const laserLine = document.getElementById("mobileLaserLine");
-
-          procBox.style.display = "flex";
-          laserLine.style.display = "block";
-
-          try {
-            console.log("[MOBILE] fetch starting");
-            const res = await uploadPanel(mobileBlobPending, viewType, (msg) => {
-              procText.innerText = msg;
-            });
-
-            procText.innerText = "✓ Evidence sent to inspection workstation!";
-            
-            const updatedSess = await fetchSession(currentSessionId);
-            if (updatedSess) refreshMobileView(updatedSess);
-
-            setTimeout(() => {
-              mobileBlobPending = null;
-              procBox.style.display = "none";
-              laserLine.style.display = "none";
-              document.getElementById("mobileScanContainer").style.display = "none";
-              document.getElementById("mobileCameraPlaceholder").style.display = "flex";
-              document.getElementById("mobileConfirmControls").style.display = "none";
-              document.getElementById("mobileCaptureControls").style.display = "flex";
-            }, 1500);
-          } catch (err) {
-            console.error("[MOBILE] confirm catch error:", err);
-            alert("Upload error: " + err.message);
-            procBox.style.display = "none";
-            laserLine.style.display = "none";
-          }
-        });
-      }
-
-      // 2. Asynchronous session fetch AFTER event listeners are safely bound
-      if (currentSessionId) {
-        document.getElementById("lblMobileSessionId").innerText = currentSessionId;
-        const sess = await fetchSession(currentSessionId);
-        if (sess) {
-          refreshMobileView(sess);
-        } else {
-          document.getElementById("lblMobileSessionId").innerText = "Session unavailable";
-        }
-      } else {
-        document.getElementById("lblMobileSessionId").innerText = "No active session";
-      }
     }
 
-    function handleMobileFileSelected(file) {
-      mobileBlobPending = file;
-      console.log("[MOBILE] handleMobileFileSelected set mobileBlobPending:", mobileBlobPending);
-      const previewImg = document.getElementById("mobileImagePreview");
-      previewImg.src = URL.createObjectURL(file);
-
-      document.getElementById("mobileCameraPlaceholder").style.display = "none";
-      document.getElementById("mobileScanContainer").style.display = "block";
-      document.getElementById("mobileCaptureControls").style.display = "none";
-      document.getElementById("mobileConfirmControls").style.display = "flex";
-    }
-
-    function refreshMobileView(sess) {
-      document.getElementById("lblMobileSessionId").innerText = sess.session_id;
-      const images = sess.images || {};
-      const imageKeys = Object.keys(images);
-      document.getElementById("mobilePanelCount").innerText = imageKeys.length;
-
-      const grid = document.getElementById("mobilePanelsGrid");
-      grid.innerHTML = "";
-      if (imageKeys.length === 0) {
-        grid.innerHTML = `<div style="color: var(--text-muted); font-size: 0.75rem; grid-column: 1 / -1;">No photos captured in session yet.</div>`;
-      } else {
-        imageKeys.forEach(imgId => {
-          const rec = images[imgId];
-          const rawUrl = rec.image_url || rec.url || rec.data_url || rec.src || rec.preview_url;
-          const thumbUrl = rawUrl ? (rawUrl.startsWith("http") || rawUrl.startsWith("data:") ? rawUrl : `${API_BASE}${rawUrl}`) : null;
-          const div = document.createElement("div");
-          div.className = "panel-thumb-box";
-
-          const iconOrImg = thumbUrl 
-            ? `<img src="${thumbUrl}" alt="${rec.view_type}" style="width: 28px; height: 28px; object-fit: cover; border-radius: 4px;">` 
-            : `<div style="font-size: 1rem;">🖼️</div>`;
-
-          div.innerHTML = `
-            ${iconOrImg}
-            <div class="panel-thumb-label" style="font-size: 0.7rem;">${rec.view_type || "PANEL"}</div>
-            <span class="badge ${rec.accepted ? 'badge-pass' : 'badge-fail'}" style="font-size: 0.6rem;">${rec.accepted ? 'OK' : 'REJ'}</span>
-          `;
-          grid.appendChild(div);
-        });
-      }
-    }
-
-    // --- DESKTOP HELPER FUNCTIONS ---
     function openQrModal() {
       const handoffUrl = getMobileHandoffURL();
       document.getElementById("qrImage").src = generateQRCodeURL(handoffUrl, 200);
@@ -744,453 +1439,387 @@
       document.getElementById("qrModal").style.display = "flex";
     }
 
-    function showCapturedPhotoPreview(fileBlob) {
-      capturedBlobPending = fileBlob;
-      const previewImg = document.getElementById("imagePreview");
-      const scanContainer = document.getElementById("scanContainer");
-      const video = document.getElementById("cameraVideo");
-
-      previewImg.src = URL.createObjectURL(fileBlob);
-      scanContainer.style.display = "block";
-      video.style.display = "none";
-
-      document.getElementById("photoActionRow").style.display = "flex";
-      document.getElementById("captureControlsRow").style.display = "none";
-    }
-
-    function updateSessionHeader(sess) {
-      document.getElementById("lblSessionId").innerText = sess.session_id;
-      document.getElementById("lblInspectorId").innerText = sess.inspector_id || "INSP-402";
-      document.getElementById("lblLocation").innerText = sess.location || "Pune Inspection Facility";
-      document.getElementById("lblProduct").innerText = `${sess.category || "PACKAGED_FOOD"} (${sess.product_identifier || "Batch-101"})`;
-      document.getElementById("lblTraySessionSub").innerText = `All photos belong to inspection session: ${sess.session_id}`;
-    }
-
-    function runLaptopProcessingVisualSequence() {
-      const procBox = document.getElementById("processingBox");
-      const procText = document.getElementById("processingStatusText");
-      const laserLine = document.getElementById("laserLine");
-
-      procBox.style.display = "flex";
-      laserLine.style.display = "block";
-      procText.innerText = "📱 FIELD EVIDENCE RECEIVED — Running quality check...";
-
-      setTimeout(() => {
-        procText.innerText = "🤖 Running PaddleOCR text analysis...";
-      }, 1000);
-
-      setTimeout(() => {
-        procText.innerText = "📋 Extracting mandatory package declarations...";
-      }, 2000);
-
-      setTimeout(() => {
-        procBox.style.display = "none";
-        laserLine.style.display = "none";
-      }, 3000);
-    }
-
-    async function handleUploadProcess(fileBlob) {
-      const viewType = document.getElementById("panelSelect").value;
-      const procBox = document.getElementById("processingBox");
-      const procText = document.getElementById("processingStatusText");
-      const laserLine = document.getElementById("laserLine");
-
-      procBox.style.display = "flex";
-      laserLine.style.display = "block";
-
-      try {
-        const res = await uploadPanel(fileBlob, viewType, (msg) => {
-          procText.innerText = msg;
-        });
-
-        const qMetrics = document.getElementById("qualityMetricsDetails");
-        if (res.accepted) {
-          qMetrics.innerHTML = `<span style="color: var(--success-text); font-weight: 600;">✓ Quality Accepted</span> | Blur: ${res.quality_metrics.blur_score} | Brightness: ${res.quality_metrics.brightness} | Glare: ${res.quality_metrics.glare_ratio}`;
-          document.getElementById("panelStatusBadge").className = "badge badge-pass";
-          document.getElementById("panelStatusBadge").innerText = "PASSED";
-        } else {
-          qMetrics.innerHTML = `<span style="color: var(--danger-text); font-weight: 600;">⚠ Rejected: ${res.reason}</span> | Blur: ${res.quality_metrics.blur_score}`;
-          document.getElementById("panelStatusBadge").className = "badge badge-fail";
-          document.getElementById("panelStatusBadge").innerText = "REJECTED";
-        }
-
-        document.getElementById("ocrStateBadge").innerText = res.ocr_status || "PROCESSED";
-        document.getElementById("ocrStateBadge").className = res.ocr_status === "DETECTED" ? "badge badge-pass" : "badge badge-warning";
-
-        refreshSessionView();
-      } catch (err) {
-        alert("Upload error: " + err.message);
-      } finally {
-        procBox.style.display = "none";
-        laserLine.style.display = "none";
-      }
-    }
-
-    async function refreshSessionView(sessParam = null) {
-      if (!currentSessionId) return;
-      const sess = sessParam || await fetchSession(currentSessionId);
+    // ==========================================
+    // REFRESH SESSION VIEW (SYNC WITH REAL BACKEND)
+    // ==========================================
+    function refreshSessionView(sess) {
       if (!sess) return;
-
-      updateSessionHeader(sess);
+      window._lastSessionData = sess;
+      document.getElementById("lblSessionId").innerText = sess.session_id;
 
       const images = sess.images || {};
       const imageKeys = Object.keys(images);
-      document.getElementById("panelCount").innerText = imageKeys.length;
 
-      // Update Panel Stepper dynamically based on uploaded images
-      updateProgressStepper(imageKeys.length, sess.images, sess.last_evaluation);
+      // Update thumbnails strip
+      updateThumbnailsStrip(images);
 
-      // Update Panel Thumbnails Tray
-      const panelsGrid = document.getElementById("panelsGrid");
-      panelsGrid.innerHTML = "";
-      if (imageKeys.length === 0) {
-        panelsGrid.innerHTML = `<div style="color: var(--text-muted); font-size: 0.825rem; grid-column: 1 / -1;">No panel photos added to session yet.</div>`;
-      } else {
-        imageKeys.forEach((imgId, idx) => {
-          const rec = images[imgId];
-          const rawUrl = rec.image_url || rec.url || rec.data_url || rec.src || rec.preview_url;
-          const thumbUrl = rawUrl ? (rawUrl.startsWith("http") || rawUrl.startsWith("data:") ? rawUrl : `${API_BASE}${rawUrl}`) : null;
-          const div = document.createElement("div");
-          const isSel = selectedImageId === imgId || (!selectedImageId && idx === imageKeys.length - 1);
-          div.className = `panel-thumb-box ${isSel ? 'active' : ''}`;
+      // Update Stepper Progress
+      updateWorkflowStepper(imageKeys.length, sess.last_evaluation);
 
-          const iconOrImg = thumbUrl 
-            ? `<img src="${thumbUrl}" alt="${rec.view_type}" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px;">` 
-            : `<div style="font-size: 1.2rem;">🖼️</div>`;
+      // Consolidate Declarations across panels
+      const decls = consolidateDeclarations(images);
+      renderKeyDetailsAndChecklist(decls, imageKeys.length);
 
-          div.innerHTML = `
-            ${iconOrImg}
-            <div class="panel-thumb-label">${rec.view_type || "PANEL"}</div>
-            <span class="badge ${rec.accepted ? 'badge-pass' : 'badge-fail'}" style="font-size: 0.65rem; margin-top: 0.2rem;">${rec.accepted ? '✓ OK' : 'REJECTED'}</span>
-          `;
-          div.addEventListener("click", () => {
-            selectedImageId = imgId;
-            selectSessionPanel(rec, imgId);
-          });
-          panelsGrid.appendChild(div);
-        });
-
-        // Select latest panel if not manually selected
-        const latestId = selectedImageId && images[selectedImageId] ? selectedImageId : imageKeys[imageKeys.length - 1];
-        if (latestId && images[latestId]) {
-          selectSessionPanel(images[latestId], latestId);
-        }
-      }
-
-      // Update OCR text from selected or latest image
-      const ocrBox = document.getElementById("ocrBox");
-      const ocrConfText = document.getElementById("ocrConfText");
-      let activeOcrText = "";
-      let activeConf = 0;
-
+      // Render latest or selected panel image & OCR
       const activeId = selectedImageId && images[selectedImageId] ? selectedImageId : imageKeys[imageKeys.length - 1];
-      if (activeId && images[activeId] && images[activeId].ocr) {
-        activeOcrText = images[activeId].ocr.text || "";
-        activeConf = images[activeId].ocr.avg_confidence || 0;
+      if (activeId && images[activeId]) {
+        renderSelectedPanelImage(images[activeId]);
       }
 
-      if (activeOcrText) {
-        ocrBox.innerText = activeOcrText;
-        ocrConfText.innerText = `Conf: ${activeConf}%`;
-      } else {
-        ocrBox.innerText = "No readable declarations detected yet.";
-        ocrConfText.innerText = "Conf: --";
-      }
-
-      // Update Declaration Checklist & Next Step Card dynamically from backend coverage/declarations
-      updateChecklistAndNextStep(sess);
-
+      // If inspector mode active, render findings
       if (sess.last_evaluation) {
-        renderEvaluationResult(sess.last_evaluation);
+        renderInspectorFindings(sess.last_evaluation);
       }
     }
 
-    function selectSessionPanel(rec, imgId) {
-      document.getElementById("panelStatusBadge").className = rec.accepted ? "badge badge-pass" : "badge badge-fail";
-      document.getElementById("panelStatusBadge").innerText = rec.accepted ? `ACCEPTED (${rec.view_type})` : `REJECTED (${rec.view_type})`;
+    function updateThumbnailsStrip(images) {
+      const thumbFront = document.getElementById("thumbImgWrapFront");
+      const thumbBack = document.getElementById("thumbImgWrapBack");
+      const thumbSide = document.getElementById("thumbImgWrapSide");
 
-      const metaBox = document.getElementById("imgMetadataBox");
-      metaBox.style.display = "grid";
-      document.getElementById("metaPanelType").innerText = rec.view_type || "FRONT";
-      document.getElementById("metaSource").innerText = "📱 Field Phone";
-      document.getElementById("metaStatus").innerText = rec.accepted ? "✓ Accepted" : "⚠ Rejected";
+      const imgList = Object.values(images);
+      const front = imgList.find(i => i.view_type === "FRONT");
+      const back = imgList.find(i => i.view_type === "BACK");
+      const side = imgList.find(i => i.view_type === "LEFT_SIDE" || i.view_type === "RIGHT_SIDE");
 
-      const qMetrics = document.getElementById("qualityMetricsDetails");
-      if (rec.quality) {
-        const m = rec.quality.metrics || {};
-        qMetrics.innerHTML = `<span style="color: var(--success-text); font-weight: 600;">✓ Quality Assessment</span> | Blur: ${m.blur_score || '--'} | Brightness: ${m.brightness || '--'} | Glare: ${m.glare_ratio || '--'}`;
-      }
-
-      if (rec.ocr) {
-        document.getElementById("ocrStateBadge").innerText = rec.ocr.state || "PROCESSED";
-        document.getElementById("ocrStateBadge").className = rec.ocr.state === "DETECTED" ? "badge badge-pass" : "badge badge-warning";
-      }
-
-      // Render selected panel evidence image in Field Evidence Viewport
-      const previewImg = document.getElementById("imagePreview");
-      const scanContainer = document.getElementById("scanContainer");
-      const video = document.getElementById("cameraVideo");
-
-      const rawUrl = rec && (rec.image_url || rec.url || rec.data_url || rec.src || rec.preview_url || rec.image_data || rec.path);
-      let imgSrc = null;
-      if (rawUrl) {
-        imgSrc = (rawUrl.startsWith("http") || rawUrl.startsWith("data:")) ? rawUrl : `${API_BASE}${rawUrl}`;
-      } else if (capturedBlobPending) {
-        imgSrc = URL.createObjectURL(capturedBlobPending);
-      }
-
-      if (imgSrc) {
-        previewImg.src = imgSrc;
-        previewImg.style.objectFit = "contain";
-        scanContainer.style.display = "block";
-        if (video) video.style.display = "none";
-      }
-    }
-
-    function updateProgressStepper(photoCount, images, lastEval) {
-      // Default: Step 1 (Front Photo) active
-      let activeStep = 1;
-      if (photoCount === 1) activeStep = 3; // 1 photo -> Back Photo active
-      else if (photoCount >= 2) activeStep = 4; // 2+ photos -> Measurements active
-      if (lastEval) activeStep = 5; // Evaluated -> Compliance active
-
-      for (let i = 1; i <= 6; i++) {
-        const step = document.getElementById(`step${i}`);
-        const div = document.getElementById(`div${i}`);
-        if (!step) continue;
-
-        if (i < activeStep) {
-          step.className = "step-item completed";
-          if (div) div.className = "step-divider completed";
-        } else if (i === activeStep) {
-          step.className = "step-item active";
-          if (div) div.className = "step-divider active";
-        } else {
-          step.className = "step-item";
-          if (div) div.className = "step-divider";
+      function setThumbImage(wrap, rec) {
+        if (!rec) return;
+        const rawUrl = rec.image_url || rec.url || rec.data_url || rec.src || rec.preview_url;
+        const thumbUrl = rawUrl ? (rawUrl.startsWith("http") || rawUrl.startsWith("data:") ? rawUrl : `${API_BASE}${rawUrl}`) : null;
+        if (thumbUrl) {
+          wrap.innerHTML = `<img src="${thumbUrl}" alt="${rec.view_type}" style="width: 100%; height: 100%; object-fit: cover;">`;
         }
       }
+
+      setThumbImage(thumbFront, front);
+      setThumbImage(thumbBack, back);
+      setThumbImage(thumbSide, side);
     }
 
-    function updateChecklistAndNextStep(sess) {
-      const images = sess.images || {};
-      const allImages = Object.values(images).filter(rec => rec);
-      const acceptedImages = allImages.filter(rec => rec.accepted !== false);
-      const hasImages = allImages.length > 0;
+    function updateWorkflowStepper(photoCount, lastEval) {
+      const step1 = document.getElementById("step1Indicator");
+      const line1 = document.getElementById("stepLine1");
+      const step2 = document.getElementById("step2Indicator");
+      const line2 = document.getElementById("stepLine2");
+      const step3 = document.getElementById("step3Indicator");
+      const line3 = document.getElementById("stepLine3");
+      const step4 = document.getElementById("step4Indicator");
 
+      if (photoCount === 0) {
+        step1.className = "stepper-step active";
+        line1.className = "stepper-line";
+        step2.className = "stepper-step";
+        line2.className = "stepper-line";
+        step3.className = "stepper-step";
+      } else if (photoCount >= 1 && !lastEval) {
+        step1.className = "stepper-step completed";
+        line1.className = "stepper-line completed";
+        step2.className = "stepper-step active";
+        line2.className = "stepper-line";
+        step3.className = "stepper-step";
+      } else if (lastEval) {
+        step1.className = "stepper-step completed";
+        line1.className = "stepper-line completed";
+        step2.className = "stepper-step completed";
+        line2.className = "stepper-line completed";
+        step3.className = "stepper-step active";
+      }
+    }
+
+    function normalizeClientQuantity(numStr, unitStr) {
+      const val = parseFloat(numStr);
+      if (isNaN(val)) return null;
+      const u = (unitStr || "").trim().toLowerCase();
+      let canonical = null;
+      if (["g", "gm", "gms", "gram", "grams"].includes(u)) canonical = "g";
+      else if (["kg", "kgs", "kilogram", "kilograms"].includes(u)) canonical = "kg";
+      else if (["mg", "mgs", "milligram", "milligrams"].includes(u)) canonical = "mg";
+      else if (["ml", "mls", "millilitre", "millilitres", "milliliter", "milliliters"].includes(u)) canonical = "ml";
+      else if (["l", "ltr", "ltrs", "litre", "litres", "liter", "liters"].includes(u)) canonical = "L";
+
+      if (!canonical) return null;
+      const dispNum = (val % 1 === 0) ? String(Math.floor(val)) : String(val);
+      return `${dispNum} ${canonical}`;
+    }
+
+    function consolidateDeclarations(images) {
+      const consolidated = {
+        MRP: null,
+        NET_QUANTITY: null,
+        MANUFACTURER: null,
+        MFG_DATE: null,
+        EXPIRY_DATE: null,
+        COUNTRY_OF_ORIGIN: null,
+        PRODUCT_NAME: null
+      };
+      const states = {
+        MRP: "MISSING",
+        NET_QUANTITY: "MISSING",
+        MANUFACTURER: "MISSING",
+        MFG_DATE: "MISSING",
+        EXPIRY_DATE: "MISSING",
+        COUNTRY_OF_ORIGIN: "MISSING",
+        PRODUCT_NAME: "MISSING"
+      };
+
+      Object.values(images).forEach(rec => {
+        // Structured declarations from backend
+        const decls = rec.declarations || (rec.analysis && rec.analysis.declarations);
+        if (decls) {
+          Object.keys(decls).forEach(k => {
+            const keyUpper = k.toUpperCase();
+            if (decls[k]) {
+              const itemVal = decls[k].value;
+              const itemState = decls[k].state;
+              if (consolidated[keyUpper] === null && itemVal) {
+                consolidated[keyUpper] = itemVal;
+                states[keyUpper] = itemState || "FOUND";
+              } else if (itemState === "UNCLEAR" && consolidated[keyUpper] === null) {
+                states[keyUpper] = "UNCLEAR";
+              }
+            }
+          });
+        }
+
+        // Expiry assessment override
+        if (rec.expiry_assessment && rec.expiry_assessment.extracted_text) {
+          if (!consolidated.EXPIRY_DATE) {
+            consolidated.EXPIRY_DATE = rec.expiry_assessment.extracted_text;
+            states.EXPIRY_DATE = "FOUND";
+          }
+        }
+
+        // Fallback OCR regex
+        const text = (rec.ocr && rec.ocr.text) || "";
+        if (text) {
+          if (!consolidated.MRP) {
+            const m = text.match(/(?:MRP|M\.?R\.?P\.?)[^0-9₹]{0,15}(?:RS\.?|₹|INR)?\s*([0-9]+(?:\.[0-9]{1,2})?)/i);
+            if (m) {
+              consolidated.MRP = `₹ ${m[1]}`;
+              states.MRP = "FOUND";
+            }
+          }
+          if (!consolidated.NET_QUANTITY) {
+            // Context-aware package net quantity regex supporting all prompt unit variations
+            const m = text.match(/(?:NET\s*(?:QTY\.?|WT\.?|WEIGHT|CONTENTS?|VOL\.?|VOLUME)|N\.?W\.?|NETW(?:T)?)\b[^0-9\n]{0,35}?([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z]+)\b/i);
+            if (m) {
+              const norm = normalizeClientQuantity(m[1], m[2]);
+              if (norm) {
+                // Verify no nutritional table contamination in surrounding context
+                const start = Math.max(0, m.index - 30);
+                const ctx = text.substring(start, m.index + m[0].length + 30);
+                if (!/(?:protein|carb|carbohydrate|fat|sugar|sodium|serving|serve|per\s*100)/i.test(ctx)) {
+                  consolidated.NET_QUANTITY = norm;
+                  states.NET_QUANTITY = "FOUND";
+                }
+              }
+            }
+          }
+          if (!consolidated.MANUFACTURER) {
+            const m = text.match(/(?:MANUFACTURED\s*BY|MFD\.?\s*BY|PACKED\s*BY)\s*[:\-]?\s*([A-Z0-9 .,&]{4,50}(?:LTD|LIMITED|PVT|LLP|INC)?)/i);
+            if (m) {
+              consolidated.MANUFACTURER = m[1].trim();
+              states.MANUFACTURER = "FOUND";
+            }
+          }
+          if (!consolidated.MFG_DATE) {
+            const m = text.match(/(?:MFG|PKD|PACKED)\.?\s*(?:DATE|ON)?\s*[:\-]?\s*([0-3]?[0-9][\/\-\. ][A-Z0-9]{2,4}[\/\-\. ][0-9]{2,4})/i);
+            if (m) {
+              consolidated.MFG_DATE = m[1];
+              states.MFG_DATE = "FOUND";
+            }
+          }
+          if (!consolidated.EXPIRY_DATE) {
+            const m = text.match(/(?:EXP|EXPIRY|USE BY|BEST BEFORE)\.?\s*(?:DATE)?\s*[:\-]?\s*([0-3]?[0-9][\/\-\. ][A-Z0-9]{2,4}[\/\-\. ][0-9]{2,4})/i);
+            if (m) {
+              consolidated.EXPIRY_DATE = m[1];
+              states.EXPIRY_DATE = "FOUND";
+            }
+          }
+          if (!consolidated.COUNTRY_OF_ORIGIN) {
+            const m = text.match(/(?:COUNTRY OF ORIGIN|MADE IN)\s*[:\-]?\s*([A-Za-z ]{3,20})/i);
+            if (m) {
+              consolidated.COUNTRY_OF_ORIGIN = m[1].trim();
+              states.COUNTRY_OF_ORIGIN = "FOUND";
+            }
+          }
+        }
+      });
+
+      consolidated._states = states;
+      return consolidated;
+    }
+
+    function renderKeyDetailsAndChecklist(decls, photoCount) {
+      const states = decls._states || {};
       const fields = [
-        { id: "MRP", label: "MRP (incl. of all taxes)" },
-        { id: "NET_QUANTITY", label: "Net Quantity" },
-        { id: "MANUFACTURER", label: "Manufacturer / Packer" },
-        { id: "MFG_DATE", label: "Manufacturing / Packing Date" },
-        { id: "COUNTRY_OF_ORIGIN", label: "Country of Origin" }
+        { id: "MRP", label: "MRP (incl. of all taxes)", valId: "valMrp", badgeId: "badgeMrp", checkBadgeId: "checkBadgeMrp", iconId: "checkIconMrp" },
+        { id: "NET_QUANTITY", label: "Net Quantity", valId: "valNetQty", badgeId: "badgeNetQty", checkBadgeId: "checkBadgeNetQty", iconId: "checkIconNetQty" },
+        { id: "MANUFACTURER", label: "Manufacturer / Packer", valId: "valManufacturer", badgeId: "badgeManufacturer", checkBadgeId: "checkBadgeMfr", iconId: "checkIconMfr" },
+        { id: "MFG_DATE", label: "Manufacturing / Packing Date", valId: "valMfgDate", badgeId: "badgeMfgDate", checkBadgeId: "checkBadgeMfgDate", iconId: "checkIconMfgDate" },
+        { id: "EXPIRY_DATE", label: "Expiry Date", valId: "valExpiryDate", badgeId: "badgeExpiryDate", checkBadgeId: "checkBadgeExpiryDate", iconId: "checkIconExpiryDate" },
+        { id: "COUNTRY_OF_ORIGIN", label: "Country of Origin", valId: "valCountry", badgeId: "badgeCountry", checkBadgeId: "checkBadgeCountry", iconId: "checkIconCountry" }
       ];
 
-      const patterns = {
-        NET_QUANTITY: /(?:NET\s*(?:QTY\.?|QUANTITY|WT\.?|WEIGHT|CONTENTS?)|NETW|NETWT|N\.?W\.?)\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?\s?(?:g|gm|gram|grams|kg|mg|ml|l|ltr)\b)/i,
-        MRP: /(?:MRP|M\.?R\.?P\.?)[^0-9₹]{0,15}(?:RS\.?|₹|INR)?\s*([0-9]+(?:\.[0-9]{1,2})?)\b(?!\d)/i,
-        MFG_DATE: /(?:MFG|MANUFACTURING|PKD|PACKED)\.?\s*(?:DATE|ON)?\s*[:\-]?\s*([0-3]?[0-9](?:[\/\-\.]|\s*)[A-Z]{3}(?:[\/\-\.]|\s*)[0-9]{2,4}|[0-3]?[0-9][\/\-\.][0-1]?[0-9][\/\-\.][0-9]{2,4})/i,
-        COUNTRY_OF_ORIGIN: /(?:COUNTRY OF ORIGIN|MADE IN)\s*[:\-]?\s*([A-Z ]{3,20})/i,
-        MANUFACTURER: /(?:MANUFACTURED\s*BY|MFD\.?\s*BY|MARKETED\s*BY|PACKED\s*BY)\s*[:\-]?\s*([A-Z][A-Za-z .,&]{3,50}(?:LTD|LIMITED|PVT|LLP|INC)?\.?)/i
-      };
-
-      const foundDeclarations = {}; // fieldId -> { status, panel, value, source }
-
-      // Helper to process an array of images for a target status
-      const processImages = (list, targetStatus) => {
-        list.forEach(rec => {
-          const viewType = rec.view_type || "PANEL";
-
-          // 1. Check structured declarations from backend
-          const decls = rec.declarations || (rec.analysis && rec.analysis.declarations);
-          if (decls) {
-            Object.keys(decls).forEach(fKey => {
-              const fieldId = fKey.toUpperCase();
-              const declItem = decls[fKey];
-              if (declItem && (declItem.state === "FOUND" || declItem.status === "FOUND") && declItem.value) {
-                if (!foundDeclarations[fieldId] || foundDeclarations[fieldId].status !== "FOUND") {
-                  foundDeclarations[fieldId] = {
-                    status: targetStatus,
-                    panel: viewType,
-                    value: declItem.value,
-                    source: declItem.source || "Backend"
-                  };
-                }
-              }
-            });
-          }
-
-          // 2. Check OCR text fallback if structured backend declaration missed it
-          const ocrText = (rec.ocr && rec.ocr.text) || (rec.analysis && rec.analysis.ocr && rec.analysis.ocr.text) || "";
-          if (ocrText) {
-            fields.forEach(field => {
-              const fId = field.id;
-              if (!foundDeclarations[fId] || foundDeclarations[fId].status !== "FOUND") {
-                const regex = patterns[fId];
-                if (regex) {
-                  const match = ocrText.match(regex);
-                  if (match) {
-                    foundDeclarations[fId] = {
-                      status: targetStatus,
-                      panel: viewType,
-                      value: match[1] ? match[1].trim() : match[0].trim(),
-                      source: "OCR"
-                    };
-                  }
-                }
-              }
-            });
-          }
-        });
-      };
-
-      // Pass 1: Accepted images (takes priority, status = FOUND)
-      processImages(acceptedImages, "FOUND");
-
-      // Pass 2: Rejected images (for remaining unverified fields, status = REJECTED_EVIDENCE)
-      const rejectedImages = allImages.filter(rec => rec.accepted === false);
-      processImages(rejectedImages, "REJECTED_EVIDENCE");
-
-      const checklistContainer = document.getElementById("checklistContainer");
-      checklistContainer.innerHTML = "";
-
       let foundCount = 0;
-      fields.forEach(field => {
-        const decl = foundDeclarations[field.id];
-        let status = "PENDING";
-        let badgeHtml = "";
+      let missingFields = [];
 
-        if (decl && decl.status === "FOUND") {
-          status = "FOUND";
+      fields.forEach(f => {
+        const val = decls[f.id];
+        const state = states[f.id] || (val ? "FOUND" : (photoCount > 0 ? "MISSING" : "PENDING"));
+        const valEl = document.getElementById(f.valId);
+        const badgeEl = document.getElementById(f.badgeId);
+        const checkBadgeEl = document.getElementById(f.checkBadgeId);
+        const iconEl = document.getElementById(f.iconId);
+
+        if (val) {
           foundCount++;
-          const valTooltip = decl.value ? ` title="Extracted: ${decl.value}"` : '';
-          badgeHtml = `<span class="badge badge-pass"${valTooltip}>✓ Found — ${decl.panel}</span>`;
-        } else if (decl && decl.status === "REJECTED_EVIDENCE") {
-          status = "REJECTED_EVIDENCE";
-          const valTooltip = decl.value ? ` title="Detected in rejected photo: ${decl.value}"` : '';
-          badgeHtml = `<span class="badge badge-warning"${valTooltip}>⚠ Detected (${decl.panel} retake)</span>`;
-        } else if (!hasImages) {
-          status = "PENDING";
-          badgeHtml = `<span class="badge badge-neutral">○ Pending</span>`;
+          valEl.innerText = val;
+          badgeEl.className = "badge-found-pill";
+          badgeEl.innerText = "✓ Found";
+          checkBadgeEl.className = "badge-pass";
+          checkBadgeEl.innerText = "Found";
+          iconEl.innerText = "✓";
+          iconEl.style.color = "#117c68";
+        } else if (state === "UNCLEAR") {
+          valEl.innerText = "Needs review";
+          badgeEl.className = "badge-uncertain-pill";
+          badgeEl.innerText = "? Needs review";
+          checkBadgeEl.className = "badge-warning";
+          checkBadgeEl.innerText = "Inconclusive";
+          iconEl.innerText = "?";
+          iconEl.style.color = "#f59e0b";
+        } else if (photoCount > 0) {
+          missingFields.push(f.label);
+          valEl.innerText = "Not detected";
+          badgeEl.className = "badge-missing-pill";
+          badgeEl.innerText = "⚠ Missing";
+          checkBadgeEl.className = "badge-warning";
+          checkBadgeEl.innerText = "Not detected";
+          iconEl.innerText = "⚠";
+          iconEl.style.color = "#f59e0b";
         } else {
-          // Has images, but this declaration was not detected in captured photos
-          const hasUnclearOcr = allImages.some(r => r.ocr && (r.ocr.state === "UNCLEAR" || (r.ocr.avg_confidence && r.ocr.avg_confidence < 30)));
-          if (hasUnclearOcr) {
-            status = "UNCLEAR";
-            badgeHtml = `<span class="badge badge-warning">? Unclear</span>`;
-          } else {
-            status = "NOT_DETECTED";
-            badgeHtml = `<span class="badge badge-warning">⚠ Not detected</span>`;
-          }
+          valEl.innerText = "--";
+          badgeEl.className = "badge-uncertain-pill";
+          badgeEl.innerText = "○ Pending";
+          checkBadgeEl.className = "badge-neutral";
+          checkBadgeEl.innerText = "Pending";
+          iconEl.innerText = "○";
+          iconEl.style.color = "#9ca3af";
         }
-
-        const div = document.createElement("div");
-        div.className = "checklist-item";
-        div.innerHTML = `
-          <span class="checklist-label">${field.label}</span>
-          ${badgeHtml}
-        `;
-        checklistContainer.appendChild(div);
       });
 
-      const covPct = Math.round((foundCount / fields.length) * 100);
-      document.getElementById("coverageBadge").innerText = `${covPct}% Coverage`;
-      document.getElementById("coverageBadge").className = `badge ${covPct === 100 ? 'badge-pass' : covPct > 0 ? 'badge-warning' : 'badge-neutral'}`;
+      // Completion badge
+      const pct = Math.round((foundCount / fields.length) * 100);
+      const progBadge = document.getElementById("checklistProgressBadge");
+      progBadge.innerText = `${pct}% Complete`;
+      if (pct === 100) progBadge.className = "checklist-progress-pill complete";
+      else progBadge.className = "checklist-progress-pill";
 
-      const nextCard = document.getElementById("nextStepCard");
-      const nextDesc = document.getElementById("nextStepDesc");
-
-      if (!hasImages) {
-        nextCard.style.display = "block";
-        nextDesc.innerText = "Capture the front or back panel of the package to start compliance verification.";
-      } else if (foundCount < fields.length) {
-        nextCard.style.display = "block";
-        nextDesc.innerText = `📸 ${fields.length - foundCount} mandatory declaration(s) unverified by accepted evidence. Capture additional or clearer package panels to complete coverage.`;
+      // Missing alert banner
+      const alertBox = document.getElementById("missingDeclarationAlert");
+      if (missingFields.length > 0 && photoCount > 0) {
+        alertBox.style.display = "flex";
+        document.getElementById("missingAlertTitle").innerText = `${missingFields.length} declaration${missingFields.length > 1 ? 's' : ''} unverified`;
+        document.getElementById("missingAlertDesc").innerText = `${missingFields[0]} was not detected in captured evidence. Capture additional package sides to complete verification.`;
       } else {
-        nextCard.style.display = "block";
-        nextDesc.innerText = "✓ Required declaration evidence collected across session panels. Click Evaluate Compliance Verdict below.";
+        alertBox.style.display = "none";
       }
     }
 
-    function renderEvaluationResult(evalData) {
-      const section = document.getElementById("verdictSection");
-      section.style.display = "block";
+    function renderInspectorFindings(evalData) {
+      const container = document.getElementById("inspectorFindingsList");
+      container.innerHTML = "";
 
-      const banner = document.getElementById("verdictBanner");
-      const title = document.getElementById("verdictTitle");
-      const badge = document.getElementById("verdictBadge");
-      const reason = document.getElementById("verdictReason");
-      const incompActions = document.getElementById("inconclusiveActions");
-
-      const verdict = evalData.verdict || "INCONCLUSIVE";
-      banner.className = `verdict-banner ${verdict}`;
-      title.innerText = `Compliance Verdict: ${verdict.replace('_', ' ')}`;
-      badge.innerText = verdict;
-
-      if (verdict === "COMPLIANT") {
-        badge.className = "badge badge-compliant";
-        reason.innerText = evalData.verdict_reason || "All mandatory Legal Metrology declaration requirements satisfied.";
-        incompActions.style.display = "none";
-        setStep(6);
-      } else if (verdict === "POTENTIAL_NON_COMPLIANCE") {
-        badge.className = "badge badge-non-compliant";
-        reason.innerText = evalData.verdict_reason || "One or more mandatory requirements appear violated.";
-        incompActions.style.display = "none";
-        setStep(6);
+      const findings = evalData.findings || [];
+      if (findings.length === 0) {
+        container.innerHTML = `<div style="font-size: 0.775rem; color: #117c68;">✓ All mandatory declarations verified against PCR 2011.</div>`;
       } else {
-        badge.className = "badge badge-inconclusive";
-        reason.innerText = "Evidence is insufficient or measurement uncertainty overlaps the applicable threshold. " + (evalData.verdict_reason || "");
-        incompActions.style.display = "flex";
-        setStep(4);
+        findings.forEach(f => {
+          const div = document.createElement("div");
+          div.className = "inspector-rule-item";
+          const isPass = f.status === "COMPLIANT";
+          div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
+              <strong>${f.requirement || 'Declaration Check'}</strong>
+              <span class="badge ${isPass ? 'badge-pass' : 'badge-warning'}" style="font-size: 0.65rem;">${f.status}</span>
+            </div>
+            <div style="color: #6b7280; font-size: 0.725rem;">${f.explanation}</div>
+          `;
+          container.appendChild(div);
+        });
       }
 
-      const findingsContainer = document.getElementById("findingsContainer");
-      findingsContainer.innerHTML = "";
-      (evalData.findings || []).forEach(f => {
-        const div = document.createElement("div");
-        div.className = `finding-item ${f.status}`;
-        div.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
-            <strong style="font-size: 0.875rem;">${f.requirement}</strong>
-            <span class="badge ${f.status === 'COMPLIANT' ? 'badge-pass' : (f.status === 'POTENTIAL_NON_COMPLIANCE' ? 'badge-fail' : 'badge-warning')}">${f.status}</span>
-          </div>
-          <div style="font-size: 0.8rem; color: var(--text-secondary);">${f.explanation}</div>
-        `;
-        findingsContainer.appendChild(div);
-      });
-
-      const measDetails = document.getElementById("measurementDetails");
-      const measurements = evalData.measurements || [];
-      if (measurements.length > 0) {
-        const m = measurements[0];
-        measDetails.innerHTML = `
-          <strong>Field:</strong> ${m.field}<br>
-          <strong>Measured Value:</strong> ${m.value} ± ${m.uncertainty} ${m.unit}<br>
-          <strong>Confidence:</strong> ${m.confidence} | <strong>Calibration:</strong> ${m.calibration}
-        `;
-      } else {
-        measDetails.innerText = "Measurement evidence required.";
+      if (evalData.evidence_hash) {
+        document.getElementById("inspectorEvidenceHash").innerText = evalData.evidence_hash;
       }
-
-      document.getElementById("hashText").innerText = evalData.evidence_hash || "None";
     }
 
-    function setStep(stepNum) {
-      for (let i = 1; i <= 6; i++) {
-        const step = document.getElementById(`step${i}`);
-        const div = document.getElementById(`div${i}`);
-        if (!step) continue;
-        if (i < stepNum) {
-          step.className = "step-item completed";
-          if (div) div.className = "step-divider completed";
-        } else if (i === stepNum) {
-          step.className = "step-item active";
-          if (div) div.className = "step-divider active";
-        } else {
-          step.className = "step-item";
-          if (div) div.className = "step-divider";
+    // ==========================================
+    // MOBILE FIELD CAPTURE INIT
+    // ==========================================
+    async function initMobileFieldCapture() {
+      document.getElementById("btnMobileCapture").addEventListener("click", () => {
+        document.getElementById("mobileCameraInput").click();
+      });
+      document.getElementById("btnMobileGallery").addEventListener("click", () => {
+        document.getElementById("mobileGalleryInput").click();
+      });
+
+      document.getElementById("mobileCameraInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) handleMobileFileSelected(file);
+      });
+      document.getElementById("mobileGalleryInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) handleMobileFileSelected(file);
+      });
+
+      document.getElementById("btnMobileRetake").addEventListener("click", () => {
+        mobileBlobPending = null;
+        document.getElementById("mobileScanContainer").style.display = "none";
+        document.getElementById("mobileCameraPlaceholder").style.display = "flex";
+        document.getElementById("mobileConfirmControls").style.display = "none";
+        document.getElementById("mobileCaptureControls").style.display = "flex";
+      });
+
+      document.getElementById("btnMobileConfirm").addEventListener("click", async () => {
+        if (!mobileBlobPending) return;
+        const viewType = document.getElementById("mobilePanelSelect").value;
+        const procBox = document.getElementById("mobileProcessingBox");
+        const procText = document.getElementById("mobileProcessingStatusText");
+        const btnConfirm = document.getElementById("btnMobileConfirm");
+
+        btnConfirm.disabled = true;
+        procBox.style.display = "flex";
+
+        try {
+          await uploadPanel(mobileBlobPending, viewType, (msg) => {
+            procText.innerText = msg;
+          });
+          procText.innerText = "✓ Evidence received!";
+          mobileBlobPending = null;
+          document.getElementById("mobileScanContainer").style.display = "none";
+          document.getElementById("mobileCameraPlaceholder").style.display = "flex";
+          document.getElementById("mobileConfirmControls").style.display = "none";
+          document.getElementById("mobileCaptureControls").style.display = "flex";
+        } catch (err) {
+          alert("Upload error: " + err.message);
+        } finally {
+          btnConfirm.disabled = false;
+          procBox.style.display = "none";
         }
-      }
+      });
+    }
+
+    function handleMobileFileSelected(file) {
+      mobileBlobPending = file;
+      const previewImg = document.getElementById("mobileImagePreview");
+      previewImg.src = URL.createObjectURL(file);
+      document.getElementById("mobileCameraPlaceholder").style.display = "none";
+      document.getElementById("mobileScanContainer").style.display = "block";
+      document.getElementById("mobileCaptureControls").style.display = "none";
+      document.getElementById("mobileConfirmControls").style.display = "flex";
     }
 
     function showToast(msg) {

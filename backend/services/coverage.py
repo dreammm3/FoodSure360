@@ -1,7 +1,46 @@
 """Evidence Coverage Engine — merges declaration extraction results across
 ALL images in a session into FOUND / UNCLEAR / MISSING / CONFLICT per field.
 """
+import re
 from .declarations import required_fields_for_category
+
+
+def _parse_entry(entry) -> tuple[str, str | None]:
+    """Safely extract (state, value) regardless of whether entry is a dict,
+    a Pydantic DeclarationItem, or a legacy string-serialized representation."""
+    if entry is None:
+        return "MISSING", None
+
+    if isinstance(entry, dict):
+        state = entry.get("state", "MISSING")
+        val = entry.get("value") or entry.get("normalized_value")
+        return state, str(val) if val is not None else None
+
+    if hasattr(entry, "state"):
+        state = getattr(entry, "state", "MISSING")
+        val = getattr(entry, "value", None) or getattr(entry, "normalized_value", None)
+        return state, str(val) if val is not None else None
+
+    if isinstance(entry, str):
+        # Legacy serialized string from sessions.json: raw_text=... state='FOUND' value='...'
+        state = "MISSING"
+        if "state='FOUND'" in entry or 'state="FOUND"' in entry:
+            state = "FOUND"
+        elif "state='UNCLEAR'" in entry or 'state="UNCLEAR"' in entry:
+            state = "UNCLEAR"
+
+        val = None
+        if state == "FOUND":
+            m = re.search(r"\b(?:value|normalized_value)=['\"]([^'\"]*)['\"]", entry)
+            if m and m.group(1) != "None":
+                val = m.group(1)
+            else:
+                m_raw = re.search(r"\braw_text=['\"]([^'\"]*)['\"]", entry)
+                if m_raw and m_raw.group(1) != "None":
+                    val = m_raw.group(1)
+        return state, val
+
+    return "MISSING", None
 
 
 def build_coverage(category: str, per_image_declarations: dict) -> dict:
@@ -13,10 +52,13 @@ def build_coverage(category: str, per_image_declarations: dict) -> dict:
         found_values = []
         any_unclear = False
         for image_id, decls in per_image_declarations.items():
-            entry = decls.get(field, {"value": None, "state": "MISSING"})
-            if entry["state"] == "FOUND" and entry["value"]:
-                found_values.append((image_id, entry["value"]))
-            elif entry["state"] == "UNCLEAR":
+            if not isinstance(decls, dict):
+                continue
+            entry = decls.get(field) or decls.get(field.lower()) or decls.get(field.upper())
+            state, value = _parse_entry(entry)
+            if state == "FOUND" and value:
+                found_values.append((image_id, value))
+            elif state == "UNCLEAR":
                 any_unclear = True
 
         distinct_values = {v for _, v in found_values}

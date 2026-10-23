@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LegalMetrology.AI — Audit Dashboard & Verdicts</title>
+  <title>FoodSure 360 & LegalMetrology.AI — Audit Dashboard & Verdicts</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,18 +12,22 @@
 <body>
 
   <!-- Navigation Header -->
-  <header class="navbar">
-    <a href="dashboard.html" class="brand-wrapper">
-      <div class="brand-icon">⚖️</div>
-      <div class="brand-text">
-        <span class="brand-title">LegalMetrology.AI</span>
-        <span class="brand-tagline">Safer Markets. Fairer Consumers.</span>
-      </div>
-    </a>
-    <nav class="nav-links">
-      <a href="capture.html" class="nav-link">Capture Evidence</a>
-      <a href="dashboard.html" class="nav-link active">Dashboard & Verdicts</a>
-    </nav>
+  <header class="navbar" id="appNavbar" role="banner">
+    <div class="navbar-container">
+      <a href="verify.html" class="brand-wrapper" aria-label="FoodSure 360 Home">
+        <div class="brand-icon">🌿</div>
+        <div class="brand-text">
+          <span class="brand-title">FoodSure 360</span>
+          <span class="brand-tagline">LegalMetrology.AI • Food Protection & Traceability</span>
+        </div>
+      </a>
+      <nav class="nav-links" id="mainNavLinks" aria-label="Main Navigation">
+        <a href="verify.html" class="nav-link">Consumer Verify</a>
+        <a href="manufacturer.html" class="nav-link">Manufacturer Portal</a>
+        <a href="capture.html" class="nav-link">Capture Evidence</a>
+        <a href="dashboard.html" class="nav-link active" aria-current="page">Audit Dashboard</a>
+      </nav>
+    </div>
   </header>
 
   <main class="container">
@@ -68,6 +72,15 @@
 
       <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;" id="detailSummaryText">
         Loading session details...
+      </div>
+
+      <!-- FoodSure 360 Expiry Verification Box -->
+      <div id="detailExpiryBox" class="expiry-card INCONCLUSIVE" style="display: none; padding: 0.75rem; margin-bottom: 1rem; border-left: 4px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.8rem; background: var(--bg-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+          <strong style="color: var(--text-primary);">⏱️ Expiry Assessment</strong>
+          <span id="detailExpiryBadge" class="badge badge-neutral">--</span>
+        </div>
+        <div id="detailExpiryText" style="color: var(--text-secondary); line-height: 1.4;"></div>
       </div>
 
       <h3 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem;">Rule Findings Breakdown</h3>
@@ -194,6 +207,30 @@
         document.getElementById("detailHashText").innerText = evalData.evidence_hash || "None";
         document.getElementById("detailEvaluatedAtText").innerText = evalData.evaluated_at ? `Evaluated: ${new Date(evalData.evaluated_at).toLocaleString()}` : "";
 
+        // FoodSure 360 Expiry Assessment
+        const expBox = document.getElementById("detailExpiryBox");
+        const expBadge = document.getElementById("detailExpiryBadge");
+        const expText = document.getElementById("detailExpiryText");
+        if (expBox && evalData.expiry_assessment) {
+          const exp = evalData.expiry_assessment;
+          const state = exp.state || "INCONCLUSIVE";
+          expBox.style.display = "block";
+          expBox.className = `expiry-card ${state}`;
+          if (state === "EXPIRED") {
+            expBadge.className = "badge badge-fail";
+            expBadge.innerText = "🛑 EXPIRED";
+          } else if (state === "NOT_EXPIRED") {
+            expBadge.className = "badge badge-pass";
+            expBadge.innerText = "🟢 NOT EXPIRED";
+          } else {
+            expBadge.className = "badge badge-warning";
+            expBadge.innerText = "⚠️ INCONCLUSIVE";
+          }
+          expText.innerHTML = `<strong>State:</strong> ${state} | <strong>Parsed Date:</strong> ${exp.parsed_date || 'N/A'}<br>${exp.explanation}`;
+        } else if (expBox) {
+          expBox.style.display = "none";
+        }
+
         (evalData.findings || []).forEach(f => {
           const div = document.createElement("div");
           div.className = `finding-item ${f.status}`;
@@ -207,6 +244,8 @@
           findingsBox.appendChild(div);
         });
       } else {
+        const expBox = document.getElementById("detailExpiryBox");
+        if (expBox) expBox.style.display = "none";
         badge.innerText = "NOT EVALUATED";
         badge.className = "badge badge-neutral";
         document.getElementById("detailSummaryText").innerText = "This session has photos uploaded but has not been evaluated yet.";

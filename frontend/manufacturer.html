@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodSure 360 — Manufacturer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="navbar" id="appNavbar" role="banner">
+    <div class="navbar-container">
+      <a href="verify.html" class="brand-wrapper" aria-label="FoodSure 360 Home">
+        <div class="brand-icon">🌿</div>
+        <div class="brand-text">
+          <span class="brand-title">FoodSure 360</span>
+          <span class="brand-tagline">LegalMetrology.AI • Food Protection & Traceability</span>
+        </div>
+      </a>
+      <nav class="nav-links" id="mainNavLinks" aria-label="Main Navigation">
+        <a href="verify.html" class="nav-link">Consumer Verify</a>
+        <a href="manufacturer.html" class="nav-link active" aria-current="page">Manufacturer Portal</a>
+        <a href="capture.html" class="nav-link">Capture Evidence</a>
+        <a href="dashboard.html" class="nav-link">Audit Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <!-- Environment Banner -->
+    <div style="display: flex; justify-content: space-between; align-items: center; background: var(--warm-cream); border: 1px solid var(--warning-border); padding: 0.65rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; font-size: 0.8rem; color: var(--warning-text);">
+      <div>
+        <strong>Demonstration Environment:</strong> Product registration and QR generation connect to the prototype registry. Commercial production requires authenticated enterprise accounts.
+      </div>
+      <span class="tag-pill" style="background: white; border: 1px solid var(--warning-border); font-size: 0.7rem; font-weight: 700;">PROTOTYPE ACCESS</span>
+    </div>
+
+    <!-- Manufacturer Navigation Subnav Tabs -->
+    <div class="mfg-subnav">
+      <button class="mfg-subnav-btn active" id="tabBtnOverview">📊 Overview</button>
+      <button class="mfg-subnav-btn" id="tabBtnProducts">📦 Product Registration</button>
+      <button class="mfg-subnav-btn" id="tabBtnBatches">🏭 Batch Management</button>
+      <button class="mfg-subnav-btn" id="tabBtnQr">🔲 QR Code Generator</button>
+      <button class="mfg-subnav-btn" id="tabBtnPreview">👁️ Consumer Preview</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: MANUFACTURER OVERVIEW                                      -->
+    <!-- ===================================================================== -->
+    <section id="secOverview">
+      
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em;">Enterprise Dashboard</span>
+          <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem;">Manufacturer Traceability Hub</h1>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Register packaged commodities, manage batch serials, and generate cryptographic QR tokens.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button id="btnQuickNewProduct" class="btn-pill btn-pill-primary">
+            + Register New Product
+          </button>
+          <button id="btnQuickNewBatch" class="btn-pill btn-pill-secondary">
+            + Create Batch
+          </button>
+        </div>
+      </div>
+
+      <!-- Overview Live Stats Grid -->
+      <div class="stats-grid-mfg">
+        <div class="stat-card-mfg">
+          <div class="stat-icon-mfg green">📦</div>
+          <div class="stat-info-mfg">
+            <div class="stat-label">Registered Products</div>
+            <div class="stat-val" id="statProducts">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card-mfg">
+          <div class="stat-icon-mfg cream">🏭</div>
+          <div class="stat-info-mfg">
+            <div class="stat-label">Active Batches</div>
+            <div class="stat-val" id="statBatches">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card-mfg">
+          <div class="stat-icon-mfg green">🔲</div>
+          <div class="stat-info-mfg">
+            <div class="stat-label">Generated QR Codes</div>
+            <div class="stat-val" id="statQrCodes">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card-mfg">
+          <div class="stat-icon-mfg amber">⚠️</div>
+          <div class="stat-info-mfg">
+            <div class="stat-label">Incomplete Records</div>
+            <div class="stat-val" id="statIncomplete">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview Tables: Recent Products & Batches -->
+      <div class="workspace-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        
+        <!-- Recent Products Card -->
+        <div class="card">
+          <div class="card-title-bar" style="margin-bottom: 1rem;">
+            <h2 class="card-title" style="font-size: 1.1rem;">📦 Recent Products</h2>
+            <button id="btnViewAllProducts" class="btn-pill btn-pill-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.85rem;">View All</button>
+          </div>
+          <div id="overviewProductsList" style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <div style="font-size: 0.825rem; color: var(--text-muted);">Loading registered products...</div>
+          </div>
+        </div>
+
+        <!-- Recent Batches Card -->
+        <div class="card">
+          <div class="card-title-bar" style="margin-bottom: 1rem;">
+            <h2 class="card-title" style="font-size: 1.1rem;">🏭 Recent Production Batches</h2>
+            <button id="btnViewAllBatches" class="btn-pill btn-pill-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.85rem;">View All</button>
+          </div>
+          <div id="overviewBatchesList" style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <div style="font-size: 0.825rem; color: var(--text-muted);">Loading production batches...</div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: PRODUCT REGISTRATION                                       -->
+    <!-- ===================================================================== -->
+    <section id="secProducts" style="display: none;">
+      
+      <div style="max-width: 800px; margin: 0 auto;">
+        
+        <div style="margin-bottom: 1.5rem;">
+          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em;">Master Data Management</span>
+          <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem;">Register Commodity Master Record</h1>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Specify mandatory label declarations. Once registered, production batches can be tied to this master record.
+          </p>
+        </div>
+
+        <!-- Product Registration Form Card -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          
+          <form id="formRegisterProduct">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+              <div class="form-group">
+                <label for="prodName" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                  Product Name <span style="color: var(--danger);">*</span>
+                </label>
+                <input type="text" id="prodName" class="form-control" placeholder="e.g. Pure Cold Pressed Groundnut Oil 1L" required>
+              </div>
+
+              <div class="form-group">
+                <label for="prodBrand" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                  Brand Name <span style="color: var(--danger);">*</span>
+                </label>
+                <input type="text" id="prodBrand" class="form-control" placeholder="e.g. AgroFarm Organics" required>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+              <div class="form-group">
+                <label for="prodCategory" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                  Commodity Category <span style="color: var(--danger);">*</span>
+                </label>
+                <select id="prodCategory" class="form-control" required>
+                  <option value="PACKAGED_FOOD">Packaged Food (Schedule II)</option>
+                  <option value="DAIRY">Dairy & Alternatives</option>
+                  <option value="BEVERAGES">Beverages & Juices</option>
+                  <option value="SNACKS">Snacks & Confectionery</option>
+                  <option value="SPICES">Spices & Condiments</option>
+                  <option value="EDIBLE_OIL">Edible Oils & Fats</option>
+                  <option value="GRAINS">Grains, Cereals & Flours</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="prodManufacturer" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                  Manufacturer or Packer Name & Address <span style="color: var(--text-muted); font-size: 0.725rem;">(Optional)</span>
+                </label>
+                <input type="text" id="prodManufacturer" class="form-control" placeholder="e.g. AgroFarm Processing Ltd, Sector 12, Pune, Maharashtra">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label for="prodIngredients" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                Ingredients Declaration <span style="color: var(--text-muted); font-size: 0.725rem;">(Comma-separated)</span>
+              </label>
+              <input type="text" id="prodIngredients" class="form-control" placeholder="e.g. 100% Filtered Groundnut Oil, Vitamin A, Vitamin D">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label for="prodAllergens" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                Declared Allergens <span style="color: var(--text-muted); font-size: 0.725rem;">(Comma-separated)</span>
+              </label>
+              <input type="text" id="prodAllergens" class="form-control" placeholder="e.g. Peanuts, Manufactured in a facility handling Tree Nuts">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
+              <button type="button" id="btnPrefillDemoProd" class="btn-pill btn-pill-secondary" style="font-size: 0.8rem;">
+                Prefill Demo Data
+              </button>
+              <button type="submit" id="btnSubmitProduct" class="btn-pill btn-pill-primary">
+                ✓ Register Product in Registry
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+
+        <!-- Registration Success Notification Card -->
+        <div id="prodSuccessBox" class="card" style="display: none; background: var(--soft-mint); border-color: var(--success-border); margin-bottom: 1.5rem;">
+          <div style="display: flex; gap: 1rem; align-items: flex-start;">
+            <div style="font-size: 1.75rem;">🎉</div>
+            <div style="flex: 1;">
+              <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--primary-dark);">Product Registered Successfully!</h3>
+              <p style="font-size: 0.85rem; color: var(--text-primary); margin: 0.25rem 0;" id="prodSuccessSummary">
+                Product details have been persisted into the backend registry.
+              </p>
+              <div style="font-size: 0.8rem; font-family: monospace; color: var(--primary-dark); margin-top: 0.25rem;">
+                Assigned Product ID: <strong id="prodSuccessId">--</strong>
+              </div>
+              <div style="margin-top: 1rem; display: flex; gap: 0.75rem;">
+                <button id="btnCreateBatchForNewProd" class="btn-pill btn-pill-primary" style="font-size: 0.8rem; padding: 0.45rem 1rem;">
+                  🏭 Create Batch For This Product
+                </button>
+                <button id="btnRegisterAnotherProd" class="btn-pill btn-pill-secondary" style="font-size: 0.8rem; padding: 0.45rem 1rem;">
+                  + Register Another Product
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: BATCH MANAGEMENT                                           -->
+    <!-- ===================================================================== -->
+    <section id="secBatches" style="display: none;">
+      
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em;">Production Traceability</span>
+          <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem;">Batch Management & QR Issuance</h1>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Attach manufacturing dates and expiry declarations to generate unique consumer verification QR codes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Create New Batch Drawer / Form -->
+      <div class="card" style="margin-bottom: 2rem; background: var(--bg-surface); border: 2px solid var(--primary-light);">
+        <h2 class="card-title" style="font-size: 1.15rem; margin-bottom: 1rem;">➕ Create New Production Batch</h2>
+        
+        <form id="formCreateBatch">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+            
+            <div class="form-group">
+              <label for="batchProductSelect" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                Associated Product <span style="color: var(--danger);">*</span>
+              </label>
+              <select id="batchProductSelect" class="form-control" required>
+                <option value="">-- Select Registered Product --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="batchNumber" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                Human-Readable Batch / Lot # <span style="color: var(--danger);">*</span>
+              </label>
+              <input type="text" id="batchNumber" class="form-control" placeholder="e.g. LOT-2026-B44" required>
+            </div>
+
+            <div class="form-group">
+              <label for="batchMfgDate" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                Manufacturing / Packaging Date <span style="color: var(--text-muted); font-size: 0.725rem;">(Optional)</span>
+              </label>
+              <input type="date" id="batchMfgDate" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="batchExpiryDecl" class="form-label" style="font-size: 0.825rem; font-weight: 700;">
+                Declared Expiry / Best-Before <span style="color: var(--text-muted); font-size: 0.725rem;">(Optional)</span>
+              </label>
+              <input type="text" id="batchExpiryDecl" class="form-control" placeholder="e.g. BEST BEFORE 12 MONTHS FROM MANUFACTURE or EXP: 2027-04-30">
+            </div>
+
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="submit" id="btnSubmitBatch" class="btn-pill btn-pill-primary">
+              ⚡ Generate Batch & QR Token
+            </button>
+          </div>
+        </form>
+
+        <!-- Batch Creation Success Feedback -->
+        <div id="batchSuccessFeedback" style="display: none; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--soft-mint); border: 1px solid var(--success-border); font-size: 0.825rem; color: var(--primary-dark);"></div>
+      </div>
+
+      <!-- Batches Card Grid -->
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem;">
+        Registered Batches (<span id="batchCountBadge">0</span>)
+      </h2>
+      <div id="mfgBatchesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+        <div style="color: var(--text-muted); font-size: 0.85rem;">Loading batches...</div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: QR CODE GENERATOR                                          -->
+    <!-- ===================================================================== -->
+    <section id="secQr" style="display: none;">
+      
+      <div style="max-width: 900px; margin: 0 auto;">
+        
+        <div style="margin-bottom: 1.5rem;">
+          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em;">Cryptographic Tokenization</span>
+          <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem;">QR Code Issuance & Packaging Export</h1>
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Retrieve and download high-resolution QR tokens for direct printing onto retail packaging and corrugated cartons.
+          </p>
+        </div>
+
+        <div class="workspace-grid" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem;">
+          
+          <!-- Batch Selector -->
+          <div class="card">
+            <h2 class="card-title" style="font-size: 1.1rem; margin-bottom: 1rem;">1. Select Production Batch</h2>
+            
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+              <label for="qrBatchSelector" class="form-label" style="font-size: 0.825rem; font-weight: 700;">Batch Selection</label>
+              <select id="qrBatchSelector" class="form-control" style="font-size: 0.85rem;">
+                <option value="">-- Choose a Batch to Inspect --</option>
+              </select>
+            </div>
+
+            <div style="background: var(--bg-subtle); padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.775rem; color: var(--text-secondary); line-height: 1.45;">
+              <strong>Architecture Security Rule:</strong> The QR matrix encodes solely the opaque, unpredictable verification identifier. Master product records are resolved dynamically by the backend, ensuring tamper-resistance.
+            </div>
+          </div>
+
+          <!-- QR Preview & Export Box -->
+          <div class="card" id="printQrArea" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <div id="qrPlaceholder" style="padding: 2.5rem 1rem; color: var(--text-muted);">
+              <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔲</div>
+              <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">No Batch Selected</div>
+              <div style="font-size: 0.8rem; margin-top: 0.25rem;">Select a batch on the left to render its official QR code.</div>
+            </div>
+
+            <div id="qrContentBox" style="display: none; width: 100%;">
+              <div style="font-weight: 800; font-size: 1.15rem; color: var(--text-primary);" id="qrDisplayProdName">--</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;" id="qrDisplayBatchNum">Batch: --</div>
+              
+              <div style="display: inline-block; padding: 12px; background: white; border: 2px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 1rem;">
+                <img id="qrDisplayImg" src="" alt="Batch QR Code" style="width: 180px; height: 180px; display: block;">
+              </div>
+
+              <div style="font-family: monospace; font-size: 0.9rem; font-weight: 700; color: var(--primary);" id="qrDisplayToken">FS360-XXXX-XXXX-XXXX</div>
+              <div style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.2rem;">Opaque Verification Token</div>
+
+              <div style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 1.25rem; flex-wrap: wrap;">
+                <a id="btnDownloadQrPng" href="#" download class="btn-pill btn-pill-primary" style="font-size: 0.8rem; padding: 0.45rem 1rem;">
+                  ⬇ Download PNG
+                </a>
+                <button id="btnPrintQr" class="btn-pill btn-pill-secondary" style="font-size: 0.8rem; padding: 0.45rem 1rem;">
+                  🖨️ Print QR Label
+                </button>
+                <button id="btnPreviewConsumerView" class="btn-pill btn-pill-secondary" style="font-size: 0.8rem; padding: 0.45rem 1rem;">
+                  👁️ Preview Consumer View
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: CONSUMER PREVIEW                                           -->
+    <!-- ===================================================================== -->
+    <section id="secPreview" style="display: none;">
+      
+      <div style="max-width: 720px; margin: 0 auto;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em;">Consumer Experience Simulation</span>
+            <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-top: 0.2rem;">Live Consumer Verification Preview</h1>
+          </div>
+          <div class="tag-pill" style="background: var(--soft-mint); color: var(--primary-dark); font-weight: 700;">
+            EXACT CONSUMER VIEW
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <label for="previewBatchSelect" style="font-size: 0.825rem; font-weight: 700; white-space: nowrap;">Preview Batch:</label>
+            <select id="previewBatchSelect" class="form-control" style="font-size: 0.85rem; flex: 1;">
+              <option value="">-- Choose Batch to Preview --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Rendered Consumer View Card Container -->
+        <div id="previewResultContainer">
+          <div class="card" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+            Select a batch above to render the consumer verification view.
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="assets/app.js"></script>
+  <script src="assets/manufacturer.js"></script>
+</body>
+</html>

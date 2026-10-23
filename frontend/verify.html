@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodSure 360 — Know What's in Your Food</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <!-- Clean Consumer Navigation Bar -->
+  <header class="navbar" id="appNavbar" role="banner">
+    <div class="navbar-container">
+      <a href="verify.html" class="brand-wrapper" aria-label="FoodSure 360 Home">
+        <div class="brand-icon">🌿</div>
+        <div class="brand-text">
+          <span class="brand-title">FoodSure 360</span>
+          <span class="brand-tagline">LegalMetrology.AI • Food Protection & Traceability</span>
+        </div>
+      </a>
+      <nav class="nav-links" id="mainNavLinks" aria-label="Main Navigation">
+        <a href="verify.html" class="nav-link active" aria-current="page">Consumer Verify</a>
+        <a href="manufacturer.html" class="nav-link">Manufacturer Portal</a>
+        <a href="capture.html" class="nav-link">Capture Evidence</a>
+        <a href="dashboard.html" class="nav-link">Audit Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 1040px;">
+    
+    <!-- Food-App Inspired Hero Section -->
+    <div class="consumer-hero-card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+        <div style="flex: 1; min-width: 280px;">
+          <div class="consumer-hero-badge">
+            <span>🛡️</span> Verified Traceability & Date Intelligence
+          </div>
+          <h1 class="consumer-hero-title">Know What's in Your Food</h1>
+          <p class="consumer-hero-subtitle">
+            Scan any batch QR code or enter a packaging identifier to verify official manufacturer declarations, check active recall advisories, and assess shelf-life expiration.
+          </p>
+
+          <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <button id="btnHeroScan" class="btn-pill btn-pill-primary">
+              📷 Scan QR Code
+            </button>
+            <button id="btnHeroEnterCode" class="btn-pill btn-pill-secondary">
+              ⌨️ Enter Identifier
+            </button>
+            <label class="btn-pill btn-pill-secondary" style="cursor: pointer;">
+              🖼️ Upload QR Image
+              <input type="file" id="qrFileInput" accept="image/*" style="display: none;">
+            </label>
+          </div>
+        </div>
+
+        <!-- Quick Explanation Pills -->
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 240px;">
+          <div style="background: var(--soft-mint); padding: 0.65rem 1rem; border-radius: var(--radius-md); font-size: 0.8rem; color: var(--primary-dark); display: flex; align-items: center; gap: 0.5rem;">
+            <span>⏱️</span> <strong>Expiry Assessment</strong> (Exact vs. Best Before)
+          </div>
+          <div style="background: var(--pale-yellow); padding: 0.65rem 1rem; border-radius: var(--radius-md); font-size: 0.8rem; color: #92400E; display: flex; align-items: center; gap: 0.5rem;">
+            <span>⚠️</span> <strong>Allergen Alerts</strong> (Wheat, Nuts, Dairy)
+          </div>
+          <div style="background: var(--soft-coral); padding: 0.65rem 1rem; border-radius: var(--radius-md); font-size: 0.8rem; color: #991B1B; display: flex; align-items: center; gap: 0.5rem;">
+            <span>🚨</span> <strong>Recall Traceability</strong> (Batch-level warnings)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Demo Products Food Chips -->
+    <div style="margin-bottom: 1.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+        <span style="font-size: 0.775rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+          Quick Test Commodities
+        </span>
+        <span style="font-size: 0.725rem; color: var(--text-muted);">Simulated Demonstration Records</span>
+      </div>
+      
+      <div class="food-chip-scroller" id="demoChipsScroller">
+        <button class="food-chip active" data-code="FS360-Q7A2-9K1M-DEMO">
+          <span class="food-chip-icon">🌾</span> Whole Grain Oats (Verified)
+        </button>
+        <button class="food-chip" data-code="FS360-B4X8-3V9P-DEMO">
+          <span class="food-chip-icon">🫓</span> Herb Pita Chips (Allergens)
+        </button>
+        <button class="food-chip" data-code="FS360-R3C9-7L2W-RECALL">
+          <span class="food-chip-icon">🌻</span> Sunflower Oil (Recalled Batch)
+        </button>
+        <button class="food-chip" data-code="FS360-I9N2-4M6K-INCOMPLETE">
+          <span class="food-chip-icon">🌶️</span> Spice Blend (Incomplete)
+        </button>
+        <button class="food-chip" data-code="UNKNOWN-XYZ-999">
+          <span class="food-chip-icon">❓</span> Unknown Code (Negative Test)
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Scanner & Manual Input Container -->
+    <div class="card" id="scannerCard" style="margin-bottom: 2rem;">
+      
+      <!-- Camera Scanner Viewport -->
+      <div id="scannerSection" style="display: none; margin-bottom: 1.5rem; text-align: center;">
+        <div class="scanner-viewport-box" id="scannerViewport">
+          <video id="scannerVideo" class="scanner-video-feed" playsinline muted></video>
+          <div id="scannerCrosshairs" class="scanner-crosshairs"></div>
+          <div id="scannerLaser" class="scanner-laser-line"></div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 0.75rem; margin-top: 0.75rem;">
+          <button id="btnStopCamera" class="btn-pill btn-pill-secondary">
+            ⏹ Stop Camera Scanner
+          </button>
+        </div>
+      </div>
+
+      <!-- Scanner Alert Notification -->
+      <div id="scannerAlert" class="alert-box" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.825rem;"></div>
+
+      <!-- Manual Identifier Input Row -->
+      <div>
+        <label for="manualCodeInput" class="form-label" style="font-size: 0.825rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; display: block;">
+          Verification Code / Packaging Token
+        </label>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+          <input 
+            type="text" 
+            id="manualCodeInput" 
+            class="form-control" 
+            placeholder="e.g. FS360-Q7A2-9K1M-DEMO" 
+            value="FS360-Q7A2-9K1M-DEMO"
+            style="flex: 1; min-width: 220px; font-family: monospace; font-size: 0.95rem; border-radius: var(--radius-md);"
+          >
+          <button id="btnVerifyManual" class="btn-pill btn-pill-primary" style="white-space: nowrap;">
+            ✓ Verify Identifier
+          </button>
+        </div>
+        <span style="font-size: 0.725rem; color: var(--text-muted); display: block; margin-top: 0.35rem;">
+          Enter the code printed under the QR symbol on your package, or scan using your device camera.
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Verification Loading State -->
+    <div id="verificationLoadingBox" class="card" style="display: none; text-align: center; padding: 2.5rem 1.5rem; margin-bottom: 2rem;">
+      <div class="spinner" style="margin: 0 auto 1rem auto; width: 36px; height: 36px; border-width: 3px;"></div>
+      <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary);">Verifying Packaging Record...</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+        Retrieving manufacturer declarations, checking active recall advisories, and evaluating expiration date validity.
+      </p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PRODUCT VERIFICATION RESULT (REDESIGNED PHASES 4 & 8)                 -->
+    <!-- ===================================================================== -->
+    <div id="verificationResultsCard" style="display: none;">
+      
+      <!-- Primary Status Banner -->
+      <div id="resultStatusBanner" class="result-status-banner">
+        <div id="resultBannerIcon" class="result-banner-icon">🌿</div>
+        <div class="result-banner-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <h3 id="resultBannerTitle" style="margin: 0;">Status Title</h3>
+            <span id="resultStatusBadge" class="tag-pill" style="font-size: 0.7rem; font-weight: 800; background: white;">--</span>
+          </div>
+          <p id="resultBannerMessage" style="margin-top: 0.35rem;">Status detailed explanation will appear here.</p>
+        </div>
+      </div>
+
+      <!-- Active Recall Notice Card (Visible only when recalled) -->
+      <div id="recallAlertBox" style="display: none; background: var(--soft-coral); border: 2px solid var(--danger-border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+          <span style="font-size: 1.4rem;">🚨</span>
+          <strong style="color: var(--danger-text); font-size: 1.05rem;">Active Precautionary Batch Recall Notice</strong>
+        </div>
+        <div id="recallReasonText" style="color: #7F1D1D; font-size: 0.875rem; line-height: 1.5;"></div>
+        <div style="margin-top: 0.65rem; font-size: 0.75rem; color: #991B1B;">
+          Data Provenance: <strong id="recallSourceText">SIMULATED_DEMO_DATA</strong> • Note: Active simulated advisory for safety testing.
+        </div>
+      </div>
+
+      <!-- Section 1: Product & Batch Master Information -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em;">Product Identity</span>
+            <h2 id="resProductName" style="font-size: 1.45rem; font-weight: 800; color: var(--text-primary); margin-top: 0.15rem;">--</h2>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);" id="resBrand">--</div>
+          </div>
+          <div style="text-align: right;">
+            <span class="tag-pill" id="resCategoryPill" style="background: var(--bg-subtle); font-size: 0.75rem; font-weight: 600;">PACKAGED_FOOD</span>
+          </div>
+        </div>
+
+        <div class="detail-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+          <div class="detail-item">
+            <div class="detail-item-label">Internal Product ID</div>
+            <div class="detail-item-value" style="font-family: monospace;" id="resProductId">--</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Batch / Lot Number</div>
+            <div class="detail-item-value" style="font-family: monospace;" id="resBatchNumber">--</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">QR Token Verified</div>
+            <div class="detail-item-value" style="font-family: monospace; color: var(--primary);" id="resQrIdentifier">--</div>
+          </div>
+        </div>
+
+        <div class="detail-item" style="margin-top: 0.75rem;">
+          <div class="detail-item-label">Manufacturer / Packer Declaration</div>
+          <div class="detail-item-value" style="font-size: 0.85rem;" id="resManufacturer">Not available</div>
+        </div>
+      </div>
+
+      <!-- Section 2: Expiry Assessment (Phase 6 Integration) -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 0.4rem;">
+            <span style="font-size: 1.15rem;">⏱️</span>
+            <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0;">Expiry-Date Assessment</h3>
+          </div>
+          <span id="resExpiryBadge" class="tag-pill" style="font-weight: 800; font-size: 0.75rem;">--</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 0.85rem; font-size: 0.825rem;">
+          <div class="detail-item">
+            <div class="detail-item-label">Manufacturing Date</div>
+            <div id="resMfgDate" style="font-weight: 700; color: var(--text-primary);">Not declared</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Declared Validity / Expiry</div>
+            <div id="resExpiryDecl" style="font-weight: 700; color: var(--text-primary);">Not declared</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Resolved Expiry Date</div>
+            <div id="resParsedDate" style="font-weight: 700; color: var(--primary);">Not available</div>
+          </div>
+        </div>
+
+        <div id="resExpiryExplanation" style="background: var(--bg-subtle); padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.825rem; color: var(--text-secondary); line-height: 1.45;">
+          No date assessment available.
+        </div>
+      </div>
+
+      <!-- Section 3: Ingredients & Declared Allergens -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div style="margin-bottom: 1rem;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">⚠️ Declared Allergens</h3>
+          <div id="resAllergensContainer">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">None declared</span>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-light); padding-top: 0.85rem;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">🥗 Ingredients Declaration</h3>
+          <div id="resIngredientsContainer">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Not available</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions & Provenance Bar -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="font-size: 0.725rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Data Provenance</div>
+            <div style="font-size: 0.825rem; color: var(--text-secondary); margin-top: 0.15rem;">
+              Source: <strong id="resDataSource">SIMULATED DEMO DATA</strong> • Verified at: <span id="resVerifiedAtText">--</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.65rem;">
+            <button id="btnRetryVerification" class="btn-pill btn-pill-secondary" style="font-size: 0.825rem;">
+              ↻ Scan Another Item
+            </button>
+            <button id="btnOpenComplaintModal" class="btn-pill btn-pill-primary" style="background: #BE123C; font-size: 0.825rem;">
+              🚩 Report Product Concern
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regulatory & Consumer Food Safety Limitations Disclaimer -->
+      <div class="disclaimer-card">
+        <strong style="color: var(--text-primary);">Mandatory Consumer Notice & Regulatory Limitations:</strong>
+        <p style="margin-top: 0.35rem;" id="disclaimerParagraph">
+          FoodSure 360 verifies records available in its registry. A matching record does not independently establish that a physical package is genuine or untampered with. Declared allergens and date information may be incomplete. Record verification and expiry assessment do not guarantee food safety.
+        </p>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- COMPLAINT / PRODUCT CONCERN MODAL (Phase 9 Integration Point) -->
+  <div id="complaintModal" class="modal-overlay" style="display: none;">
+    <div class="modal-dialog">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.75rem;">
+        <div>
+          <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #BE123C; letter-spacing: 0.05em;">Consumer Protection</span>
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin-top: 0.1rem;">Report Product Concern</h3>
+        </div>
+        <button id="btnCloseComplaintModal" style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+
+      <div style="background: var(--warm-cream); border: 1px solid var(--warning-border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.775rem; color: var(--warning-text); line-height: 1.45;">
+        <strong>Prototype Intake Notice:</strong> Submitting notes your concern in the demonstration log. This prototype is not connected to official external regulatory grievance systems.
+      </div>
+
+      <form id="complaintForm">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label class="form-label" style="font-size: 0.775rem; font-weight: 600; color: var(--text-muted);">Product ID</label>
+            <input type="text" id="cmpProductId" class="form-control" readonly style="background: var(--bg-subtle); font-family: monospace; font-size: 0.8rem;">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.775rem; font-weight: 600; color: var(--text-muted);">Batch ID</label>
+            <input type="text" id="cmpBatchId" class="form-control" readonly style="background: var(--bg-subtle); font-family: monospace; font-size: 0.8rem;">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label class="form-label" style="font-size: 0.775rem; font-weight: 600; color: var(--text-muted);">Concern Category</label>
+          <select id="cmpCategory" class="form-control" style="font-size: 0.85rem;">
+            <option value="QUALITY_DEFECT">Sensory / Food Quality Defect</option>
+            <option value="FOREIGN_MATTER">Foreign Particle / Contamination</option>
+            <option value="EXPIRED_DATE">Expired Product on Retail Shelf</option>
+            <option value="PACKAGING_TAMPER">Suspected Package Tampering / Broken Seal</option>
+            <option value="MISLEADING_LABEL">Mislabeled Weight or Omitted Allergen</option>
+            <option value="OTHER">Other Product Issue</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label class="form-label" style="font-size: 0.775rem; font-weight: 600; color: var(--text-muted);">Description of Issue</label>
+          <textarea id="cmpDescription" class="form-control" rows="3" required placeholder="Describe observed defect, retail purchase location, or packaging condition..." style="font-size: 0.85rem;"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label class="form-label" style="font-size: 0.775rem; font-weight: 600; color: var(--text-muted);">Contact Email / Phone (Optional)</label>
+          <input type="text" id="cmpContact" class="form-control" placeholder="consumer@example.com" style="font-size: 0.85rem;">
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; border-top: 1px solid var(--border-light); padding-top: 0.75rem;">
+          <button type="button" id="btnCancelComplaint" class="btn-pill btn-pill-secondary" style="font-size: 0.8rem;">Cancel</button>
+          <button type="submit" id="btnSubmitComplaint" class="btn-pill btn-pill-primary" style="font-size: 0.8rem;">Record Prototype Concern</button>
+        </div>
+      </form>
+
+      <div id="complaintFeedbackBox" style="display: none; margin-top: 1rem; padding: 0.85rem; border-radius: var(--radius-sm); font-size: 0.8rem;"></div>
+
+      <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-light); font-size: 0.75rem; color: var(--text-muted);">
+        <strong style="color: var(--text-secondary);">Documented Future Integration Requirements:</strong>
+        <ul style="margin-top: 0.35rem; padding-left: 1.2rem; line-height: 1.45;">
+          <li>Automated binding to verified product and batch master IDs</li>
+          <li>Standard grievance categorization taxonomy</li>
+          <li>Cryptographic multi-angle photo evidence attachments</li>
+          <li>Regulatory CRM ticket dispatch & tracking status</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script src="assets/verify.js"></script>
+</body>
+</html>

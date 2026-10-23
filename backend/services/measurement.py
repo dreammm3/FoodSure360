@@ -22,12 +22,18 @@ def measure_with_reference(reference_width_mm: float, reference_width_px: int,
     }
 
 
-def measure_without_reference() -> dict:
+def measure_without_reference(field: str = "TARGET_HEIGHT_MM") -> dict:
+    """Returns an INCONCLUSIVE measurement record when no physical reference marker is present.
+    
+    LIMITATION: Pixel-to-millimeter physical measurement strictly requires a known reference
+    object (e.g. ruler, calibration card, or standard reference marker) in the same focal plane.
+    """
     return {
+        "field": field,
         "status": "INCONCLUSIVE",
         "reason": "No reliable calibration reference found. Capture a photo "
                   "with a known reference (ruler/calibration card) alongside "
-                  "the declaration to enable measurement.",
+                  "the declaration to enable physical measurement.",
     }
 
 

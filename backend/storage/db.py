@@ -12,9 +12,19 @@ _lock = Lock()
 _sessions: dict = {}
 
 
+def _json_default(obj):
+    if hasattr(obj, "model_dump"):
+        return obj.model_dump()
+    if hasattr(obj, "dict"):
+        return obj.dict()
+    if hasattr(obj, "isoformat"):
+        return obj.isoformat()
+    return str(obj)
+
+
 def _persist():
     with open(DATA_FILE, "w") as f:
-        json.dump(_sessions, f, default=str, indent=2)
+        json.dump(_sessions, f, default=_json_default, indent=2)
 
 
 def _load():

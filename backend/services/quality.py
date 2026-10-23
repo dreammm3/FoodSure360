@@ -1,5 +1,6 @@
 """Image Quality Module — real OpenCV checks. Tune thresholds with real
 phone photos before the demo."""
+from typing import Union
 import cv2
 import numpy as np
 
@@ -8,9 +9,12 @@ BRIGHT_MIN, BRIGHT_MAX = 40, 220
 GLARE_RATIO_MAX = 0.15
 
 
-def check_quality(image_bytes: bytes) -> dict:
-    arr = np.frombuffer(image_bytes, dtype=np.uint8)
-    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+def check_quality(image: Union[bytes, np.ndarray]) -> dict:
+    if isinstance(image, np.ndarray):
+        img = image
+    else:
+        arr = np.frombuffer(image, dtype=np.uint8)
+        img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
     if img is None:
         return {"accepted": False, "retake_requested": True,
                 "reason": "Image could not be decoded (corrupted upload)",
