@@ -2166,45 +2166,134 @@ body.capture-redesign-body {
   flex: 1.2;
 }
 
+.key-detail-input-wrap {
+  flex: 1.35;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  position: relative;
+  min-width: 0;
+}
+
+.key-detail-input {
+  width: 100%;
+  max-width: 190px;
+  background: #fdfdfd;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.28rem 0.55rem;
+  font-size: 0.775rem;
+  font-weight: 600;
+  color: #17231f;
+  text-align: right;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.key-detail-input:focus {
+  outline: none;
+  border-color: #117c68;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(17, 124, 104, 0.18);
+}
+
+.key-detail-input.is-corrected {
+  background: #f0f7ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.key-detail-input.is-corrected:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.btn-revert-ocr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  font-size: 0.8rem;
+  color: #4b5563;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.btn-revert-ocr:hover {
+  background: #e5e7eb;
+  color: #111827;
+  border-color: #9ca3af;
+  transform: rotate(-35deg);
+}
+
+.btn-revert-ocr:focus {
+  outline: none;
+  border-color: #117c68;
+}
+
 .key-detail-row.missing-highlight .key-detail-value {
   color: #dc2626;
   font-weight: 600;
 }
 
-.badge-found-pill {
+/* Status Badges */
+.badge-found-pill,
+.badge-missing-pill,
+.badge-uncertain-pill,
+.badge-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-found-pill,
+.badge-ai-pill {
   background: #e1f5ec;
   color: #0b5d50;
-  border-radius: 9999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.68rem;
-  font-weight: 700;
+  border: 1px solid #a3e5cb;
 }
 
-.badge-missing-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  background: #fee2e2;
-  color: #b91c1c;
-  border-radius: 9999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.68rem;
-  font-weight: 700;
+.badge-corrected-pill {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
 }
 
-.badge-uncertain-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
+.badge-uncertain-pill,
+.badge-review-pill {
   background: #fef3c7;
   color: #92400e;
-  border-radius: 9999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.68rem;
-  font-weight: 700;
+  border: 1px solid #fde68a;
+}
+
+.badge-missing-pill,
+.badge-not-detected-pill {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.badge-pending-pill {
+  background: #f3f4f6;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
 }
 
 /* Column 3: QR Code Verification */

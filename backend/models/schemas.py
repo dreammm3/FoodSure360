@@ -214,4 +214,13 @@ class RegistryStatsResponse(BaseModel):
     total_qr_codes: int
     incomplete_batches: int
     recalled_batches: int
+
+
+class SessionSaveRequest(BaseModel):
+    corrected_declarations: Optional[dict] = Field(default_factory=dict, description="User-edited declaration values")
+    declaration_statuses: Optional[dict] = Field(default_factory=dict, description="Status per field, e.g. MANUALLY_CORRECTED")
+    product_identifier: Optional[str] = Field(None, description="Product Name or SKU")
+    batch_number: Optional[str] = Field(None, description="Batch / Lot number")
+    notes: Optional[str] = Field(None, description="Inspector / user review notes")
+
 

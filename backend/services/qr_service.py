@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import io
+import os
 import re
 from typing import Optional, Tuple
 
@@ -22,6 +23,35 @@ except ImportError:
     from storage import registry
 
 
+def get_configured_base_url() -> Optional[str]:
+    """Retrieve base URL from environment configuration if defined.
+    
+    Checks FOODSURE_BASE_URL first, then BASE_URL.
+    """
+    env_base = os.getenv("FOODSURE_BASE_URL") or os.getenv("BASE_URL")
+    if env_base and env_base.strip():
+        return env_base.strip().rstrip("/")
+    return None
+
+
+def build_verification_url(token: str, base_url: Optional[str] = None) -> str:
+    """Build a complete, navigable verification URL for the given token.
+    
+    Precedence:
+    1. Explicit base_url passed from caller (e.g. client origin or request Host header).
+    2. FOODSURE_BASE_URL or BASE_URL environment variable.
+    3. Fallback relative URL path '/verify.html?token={token}'.
+    """
+    clean_token = normalize_identifier(token)
+    effective_base = (base_url or "").strip().rstrip("/")
+    if not effective_base:
+        effective_base = get_configured_base_url() or ""
+
+    if effective_base:
+        return f"{effective_base}/verify.html?token={clean_token}"
+    return f"/verify.html?token={clean_token}"
+
+
 def normalize_identifier(identifier: str) -> str:
     """Normalize and sanitize a verification identifier.
     
@@ -31,11 +61,13 @@ def normalize_identifier(identifier: str) -> str:
     if not identifier:
         return ""
     clean = identifier.strip()
-    # If a full URL is passed (e.g. https://domain/verify/FS360-XYZ or /verify.html?code=FS360-XYZ)
-    if "code=" in clean:
-        clean = clean.split("code=")[-1].split("&")[0]
+    # If a full URL is passed (e.g. /verify.html?token=FS360-XYZ or /verify.html?code=FS360-XYZ)
+    if "token=" in clean:
+        clean = clean.split("token=")[-1].split("&")[0].split("#")[0]
+    elif "code=" in clean:
+        clean = clean.split("code=")[-1].split("&")[0].split("#")[0]
     elif "id=" in clean:
-        clean = clean.split("id=")[-1].split("&")[0]
+        clean = clean.split("id=")[-1].split("&")[0].split("#")[0]
     elif "/verify/" in clean:
         clean = clean.split("/verify/")[-1].split("?")[0].split("#")[0]
     elif clean.startswith("FS360:"):
@@ -70,7 +102,7 @@ def create_unique_qr_identifier() -> str:
 
 
 def render_qr_image_bytes(payload: str, box_size: int = 10, border: int = 2) -> bytes:
-    """Render a standard PNG QR code image encoding only the opaque payload."""
+    """Render a standard PNG QR code image encoding the given payload."""
     qr = qrcode.QRCode(
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_M,
@@ -94,7 +126,11 @@ def render_qr_data_uri(payload: str, box_size: int = 8, border: int = 2) -> str:
 
 
 def get_batch_qr_code(batch_id: str, base_url: Optional[str] = None) -> Optional[dict]:
-    """Retrieve or safely generate QR code data for a registered batch without mutating existing IDs."""
+    """Retrieve or safely generate QR code data for a registered batch without mutating existing IDs.
+    
+    Encodes the complete navigable verification URL into the QR payload so mobile cameras
+    open the verification page directly upon scanning.
+    """
     batch = registry.get_batch(batch_id)
     if not batch:
         return None
@@ -105,11 +141,13 @@ def get_batch_qr_code(batch_id: str, base_url: Optional[str] = None) -> Optional
         batch["qr_identifier"] = qr_id
         registry.save_batch(batch)
 
-    # Encode opaque identifier (e.g. FS360-Q7A2-9K1M-DEMO)
-    payload = qr_id
-    verification_url = f"{base_url.rstrip('/')}/verify.html?code={qr_id}" if base_url else f"/verify/{qr_id}"
+    # Build complete navigable verification URL
+    verification_url = build_verification_url(qr_id, base_url=base_url)
 
+    # Encode the full verification URL in the QR code payload so phones recognize it as a URL
+    payload = verification_url
     data_uri = render_qr_data_uri(payload)
+
     return {
         "batch_id": batch["batch_id"],
         "batch_number": batch.get("batch_number"),

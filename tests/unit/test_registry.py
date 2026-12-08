@@ -78,6 +78,15 @@ class TestRegistryAndIdentifiers(unittest.TestCase):
         self.assertEqual(qr_service.normalize_identifier("https://foodsure360.local/verify/FS360-TEST-123"), "FS360-TEST-123")
         self.assertEqual(qr_service.normalize_identifier("FS360:FS360-TEST-123"), "FS360-TEST-123")
         self.assertEqual(qr_service.normalize_identifier("https://foodsure360.local/verify.html?code=FS360-URL-CODE"), "FS360-URL-CODE")
+        self.assertEqual(qr_service.normalize_identifier("http://192.168.1.10:8000/verify.html?token=FS360-URL-TOKEN"), "FS360-URL-TOKEN")
+
+    def test_build_verification_url(self):
+        url = qr_service.build_verification_url("FS360-TEST-TOKEN", base_url="http://192.168.1.10:8000")
+        self.assertEqual(url, "http://192.168.1.10:8000/verify.html?token=FS360-TEST-TOKEN")
+
+        # Handles trailing slashes and raw URL inputs
+        url2 = qr_service.build_verification_url("http://localhost:8000/verify.html?token=FS360-TEST-TOKEN", base_url="http://localhost:8000/")
+        self.assertEqual(url2, "http://localhost:8000/verify.html?token=FS360-TEST-TOKEN")
 
         # Invalid formats
         self.assertFalse(qr_service.validate_identifier_format("")[0])

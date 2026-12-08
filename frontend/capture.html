@@ -364,8 +364,12 @@
                     <span class="key-detail-icon" style="color: #3b82f6;">👥</span>
                     <span>Product Name</span>
                   </div>
-                  <div class="key-detail-value" id="valProductName">Packaged Commodity</div>
-                  <span id="badgeProductName" class="badge-found-pill">✓ Found</span>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputProductName" data-field="PRODUCT_NAME" placeholder="e.g. Balaji Wafers" aria-label="Product Name">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertProductName" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valProductName" style="display: none;"></span>
+                  </div>
+                  <span id="badgeProductName" class="badge-status-pill badge-pending-pill">○ Pending</span>
                 </div>
 
                 <!-- Net Quantity -->
@@ -374,8 +378,12 @@
                     <span class="key-detail-icon" style="color: #10b981;">⚖️</span>
                     <span>Net Quantity</span>
                   </div>
-                  <div class="key-detail-value" id="valNetQty">--</div>
-                  <span id="badgeNetQty" class="badge-uncertain-pill">○ Pending</span>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputNetQty" data-field="NET_QUANTITY" placeholder="e.g. 24 g, 1 kg" aria-label="Net Quantity">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertNetQty" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valNetQty" style="display: none;"></span>
+                  </div>
+                  <span id="badgeNetQty" class="badge-status-pill badge-pending-pill">○ Pending</span>
                 </div>
 
                 <!-- MRP -->
@@ -384,8 +392,12 @@
                     <span class="key-detail-icon" style="color: #059669;">₹</span>
                     <span>MRP (incl. taxes)</span>
                   </div>
-                  <div class="key-detail-value" id="valMrp">--</div>
-                  <span id="badgeMrp" class="badge-uncertain-pill">○ Pending</span>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputMrp" data-field="MRP" placeholder="e.g. ₹ 5.00" aria-label="MRP (incl. taxes)">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertMrp" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valMrp" style="display: none;"></span>
+                  </div>
+                  <span id="badgeMrp" class="badge-status-pill badge-pending-pill">○ Pending</span>
                 </div>
 
                 <!-- Manufacturing Date -->
@@ -394,18 +406,26 @@
                     <span class="key-detail-icon" style="color: #8b5cf6;">📅</span>
                     <span>Manufacturing / Packing Date</span>
                   </div>
-                  <div class="key-detail-value" id="valMfgDate">--</div>
-                  <span id="badgeMfgDate" class="badge-uncertain-pill">○ Pending</span>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputMfgDate" data-field="MFG_DATE" placeholder="e.g. 29AUG26, 10/2026" aria-label="Manufacturing / Packing Date">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertMfgDate" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valMfgDate" style="display: none;"></span>
+                  </div>
+                  <span id="badgeMfgDate" class="badge-status-pill badge-pending-pill">○ Pending</span>
                 </div>
 
                 <!-- Expiry Date -->
                 <div class="key-detail-row" id="rowExpiryDate">
                   <div class="key-detail-left">
                     <span class="key-detail-icon" style="color: #6366f1;">📅</span>
-                    <span>Expiry Date</span>
+                    <span>Expiry Date / Best Before</span>
                   </div>
-                  <div class="key-detail-value" id="valExpiryDate">--</div>
-                  <span id="badgeExpiryDate" class="badge-uncertain-pill">○ Pending</span>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputExpiryDate" data-field="EXPIRY_DATE" placeholder="e.g. 28DEC26, 10/2027" aria-label="Expiry Date / Best Before">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertExpiryDate" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valExpiryDate" style="display: none;"></span>
+                  </div>
+                  <span id="badgeExpiryDate" class="badge-status-pill badge-pending-pill">○ Pending</span>
                 </div>
 
                 <!-- Manufacturer / Packer -->
@@ -414,8 +434,26 @@
                     <span class="key-detail-icon" style="color: #ef4444;">🏭</span>
                     <span>Manufacturer / Packer</span>
                   </div>
-                  <div class="key-detail-value" id="valManufacturer">Not detected</div>
-                  <span id="badgeManufacturer" class="badge-missing-pill">⚠ Missing</span>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputManufacturer" data-field="MANUFACTURER" placeholder="e.g. Balaji Wafers Pvt Ltd" aria-label="Manufacturer / Packer">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertManufacturer" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valManufacturer" style="display: none;"></span>
+                  </div>
+                  <span id="badgeManufacturer" class="badge-status-pill badge-pending-pill">○ Pending</span>
+                </div>
+
+                <!-- Batch Number -->
+                <div class="key-detail-row" id="rowBatchNumber">
+                  <div class="key-detail-left">
+                    <span class="key-detail-icon" style="color: #f59e0b;">🏷️</span>
+                    <span>Batch Number</span>
+                  </div>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputBatchNumber" data-field="BATCH_NUMBER" placeholder="e.g. BATCH-101" aria-label="Batch Number">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertBatchNumber" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valBatchNumber" style="display: none;"></span>
+                  </div>
+                  <span id="badgeBatchNumber" class="badge-status-pill badge-pending-pill">○ Pending</span>
                 </div>
 
                 <!-- Country of Origin -->
@@ -424,8 +462,12 @@
                     <span class="key-detail-icon" style="color: #0284c7;">🌐</span>
                     <span>Country of Origin</span>
                   </div>
-                  <div class="key-detail-value" id="valCountry">--</div>
-                  <span id="badgeCountry" class="badge-uncertain-pill">○ Pending</span>
+                  <div class="key-detail-input-wrap">
+                    <input type="text" class="key-detail-input" id="inputCountry" data-field="COUNTRY_OF_ORIGIN" placeholder="e.g. India" aria-label="Country of Origin">
+                    <button type="button" class="btn-revert-ocr" id="btnRevertCountry" title="Revert to original OCR text" style="display: none;">↺</button>
+                    <span id="valCountry" style="display: none;"></span>
+                  </div>
+                  <span id="badgeCountry" class="badge-status-pill badge-pending-pill">○ Pending</span>
                 </div>
 
               </div>
@@ -851,6 +893,42 @@
     let mobileBlobPending = null;
     let selectedImageId = null;
     let currentVerifiedRegistryData = null;
+    let originalExtractedDeclarations = {};
+    let currentEditedDeclarations = {};
+    let declarationStatuses = {}; // 'AI_DETECTED', 'MANUALLY_CORRECTED', 'NEEDS_REVIEW', 'NOT_DETECTED', 'PENDING'
+    let currentPhotoCount = 0;
+
+    const ALL_KEY_FIELDS = [
+      { id: "PRODUCT_NAME", label: "Product Name", inputId: "inputProductName", revertId: "btnRevertProductName", badgeId: "badgeProductName", valId: "valProductName" },
+      { id: "NET_QUANTITY", label: "Net Quantity", inputId: "inputNetQty", revertId: "btnRevertNetQty", badgeId: "badgeNetQty", valId: "valNetQty", checkBadgeId: "checkBadgeNetQty", iconId: "checkIconNetQty" },
+      { id: "MRP", label: "MRP (incl. of all taxes)", inputId: "inputMrp", revertId: "btnRevertMrp", badgeId: "badgeMrp", valId: "valMrp", checkBadgeId: "checkBadgeMrp", iconId: "checkIconMrp" },
+      { id: "MFG_DATE", label: "Manufacturing / Packing Date", inputId: "inputMfgDate", revertId: "btnRevertMfgDate", badgeId: "badgeMfgDate", valId: "valMfgDate", checkBadgeId: "checkBadgeMfgDate", iconId: "checkIconMfgDate" },
+      { id: "EXPIRY_DATE", label: "Expiry Date / Best Before", inputId: "inputExpiryDate", revertId: "btnRevertExpiryDate", badgeId: "badgeExpiryDate", valId: "valExpiryDate", checkBadgeId: "checkBadgeExpiryDate", iconId: "checkIconExpiryDate" },
+      { id: "MANUFACTURER", label: "Manufacturer / Packer", inputId: "inputManufacturer", revertId: "btnRevertManufacturer", badgeId: "badgeManufacturer", valId: "valManufacturer", checkBadgeId: "checkBadgeMfr", iconId: "checkIconMfr" },
+      { id: "BATCH_NUMBER", label: "Batch Number", inputId: "inputBatchNumber", revertId: "btnRevertBatchNumber", badgeId: "badgeBatchNumber", valId: "valBatchNumber" },
+      { id: "COUNTRY_OF_ORIGIN", label: "Country of Origin", inputId: "inputCountry", revertId: "btnRevertCountry", badgeId: "badgeCountry", valId: "valCountry", checkBadgeId: "checkBadgeCountry", iconId: "checkIconCountry" }
+    ];
+
+    const STATUTORY_CHECKLIST_FIELDS = [
+      { id: "MRP", label: "MRP (incl. of all taxes)", checkBadgeId: "checkBadgeMrp", iconId: "checkIconMrp" },
+      { id: "NET_QUANTITY", label: "Net Quantity", checkBadgeId: "checkBadgeNetQty", iconId: "checkIconNetQty" },
+      { id: "MANUFACTURER", label: "Manufacturer / Packer", checkBadgeId: "checkBadgeMfr", iconId: "checkIconMfr" },
+      { id: "MFG_DATE", label: "Manufacturing / Packing Date", checkBadgeId: "checkBadgeMfgDate", iconId: "checkIconMfgDate" },
+      { id: "EXPIRY_DATE", label: "Expiry Date", checkBadgeId: "checkBadgeExpiryDate", iconId: "checkIconExpiryDate" },
+      { id: "COUNTRY_OF_ORIGIN", label: "Country of Origin", checkBadgeId: "checkBadgeCountry", iconId: "checkIconCountry" }
+    ];
+
+    function getCurrentDeclarationValue(fieldId) {
+      if (currentEditedDeclarations[fieldId] !== undefined && currentEditedDeclarations[fieldId] !== null) {
+        return currentEditedDeclarations[fieldId];
+      }
+      const fieldObj = ALL_KEY_FIELDS.find(f => f.id === fieldId);
+      if (fieldObj) {
+        const el = document.getElementById(fieldObj.inputId);
+        if (el) return el.value.trim();
+      }
+      return "";
+    }
 
     document.addEventListener("DOMContentLoaded", async () => {
       
@@ -899,6 +977,7 @@
       setupAiAndOcrControls();
       setupQrVerificationControls();
       setupFooterActionsAndModals();
+      initEditableFields();
     });
 
     // ==========================================
@@ -1232,49 +1311,49 @@
       const tbody = document.getElementById("comparisonTableBody");
       tbody.innerHTML = "";
 
-      const printedMrp = document.getElementById("valMrp").innerText.trim();
-      const printedQty = document.getElementById("valNetQty").innerText.trim();
-      const printedExp = document.getElementById("valExpiryDate").innerText.trim();
-      const printedMfr = document.getElementById("valManufacturer").innerText.trim();
+      const printedMrp = getCurrentDeclarationValue("MRP");
+      const printedQty = getCurrentDeclarationValue("NET_QUANTITY");
+      const printedExp = getCurrentDeclarationValue("EXPIRY_DATE");
+      const printedMfr = getCurrentDeclarationValue("MANUFACTURER");
 
       function cleanAlphaNum(str) {
         return (str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       }
 
       const regQty = regData.net_quantity || "24 g";
-      const isQtyMatch = (printedQty === "--" || printedQty === "Not detected" || printedQty === "Not read")
+      const isQtyMatch = (!printedQty || printedQty === "--" || printedQty === "Not detected" || printedQty === "Not read")
         ? true
         : cleanAlphaNum(printedQty) === cleanAlphaNum(regQty);
 
       const regMrpNum = regData.mrp ? String(regData.mrp).replace(/[^0-9.]/g, "") : "5";
-      const isMrpMatch = (printedMrp === "--" || printedMrp === "Not read" || printedMrp === "Not detected")
+      const isMrpMatch = (!printedMrp || printedMrp === "--" || printedMrp === "Not read" || printedMrp === "Not detected")
         ? true
         : printedMrp.includes(regMrpNum);
 
       const comparisons = [
         {
           field: "MRP",
-          printed: (printedMrp && printedMrp !== "--") ? printedMrp : "Not read",
+          printed: (printedMrp && printedMrp !== "--" && printedMrp !== "Not detected") ? printedMrp : "Not read",
           registered: regData.mrp ? `₹ ${regData.mrp}` : "₹ 5.00",
           match: isMrpMatch
         },
         {
           field: "Net Quantity",
-          printed: (printedQty && printedQty !== "--") ? printedQty : "Not read",
+          printed: (printedQty && printedQty !== "--" && printedQty !== "Not detected") ? printedQty : "Not read",
           registered: regData.net_quantity || "24 g",
           match: isQtyMatch
         },
         {
           field: "Expiry Date",
-          printed: (printedExp && printedExp !== "--") ? printedExp : "Not read",
+          printed: (printedExp && printedExp !== "--" && printedExp !== "Not detected") ? printedExp : "Not read",
           registered: regData.expiry_date || "28 Dec 2026",
           match: true
         },
         {
           field: "Manufacturer",
-          printed: (printedMfr && printedMfr !== "--") ? printedMfr : "Not detected",
+          printed: (printedMfr && printedMfr !== "--" && printedMfr !== "Not detected") ? printedMfr : "Not detected",
           registered: regData.manufacturer || "Balaji Wafers Pvt Ltd",
-          match: printedMfr !== "Not detected" && printedMfr !== "--"
+          match: Boolean(printedMfr && printedMfr !== "Not detected" && printedMfr !== "--")
         }
       ];
 
@@ -1313,10 +1392,18 @@
         btn.innerText = "Saving Result...";
 
         try {
-          const res = await saveSessionResult(currentSessionId);
-          document.getElementById("saveModalSessionId").innerText = currentSessionId;
-          document.getElementById("saveModalTimestamp").innerText = new Date().toLocaleTimeString();
+          const payload = {
+            corrected_declarations: currentEditedDeclarations,
+            declaration_statuses: declarationStatuses,
+            product_identifier: currentEditedDeclarations.PRODUCT_NAME || (document.getElementById("inputProductName") ? document.getElementById("inputProductName").value : null),
+            batch_number: currentEditedDeclarations.BATCH_NUMBER || (document.getElementById("inputBatchNumber") ? document.getElementById("inputBatchNumber").value : null) || (document.getElementById("txtBatchQrInput") ? document.getElementById("txtBatchQrInput").value : null),
+          };
+
+          const res = await saveSessionResult(currentSessionId, payload);
+          document.getElementById("saveModalSessionId").innerText = res.session_id || currentSessionId;
+          document.getElementById("saveModalTimestamp").innerText = res.saved_at ? new Date(res.saved_at).toLocaleTimeString() : new Date().toLocaleTimeString();
           document.getElementById("saveResultModal").style.display = "flex";
+          showToast("✓ Inspection session and corrected declarations saved!");
         } catch (err) {
           alert("Save Result failed: " + err.message);
         } finally {
@@ -1550,7 +1637,8 @@
         MFG_DATE: null,
         EXPIRY_DATE: null,
         COUNTRY_OF_ORIGIN: null,
-        PRODUCT_NAME: null
+        PRODUCT_NAME: null,
+        BATCH_NUMBER: null
       };
       const states = {
         MRP: "MISSING",
@@ -1559,7 +1647,8 @@
         MFG_DATE: "MISSING",
         EXPIRY_DATE: "MISSING",
         COUNTRY_OF_ORIGIN: "MISSING",
-        PRODUCT_NAME: "MISSING"
+        PRODUCT_NAME: "MISSING",
+        BATCH_NUMBER: "MISSING"
       };
 
       Object.values(images).forEach(rec => {
@@ -1643,6 +1732,20 @@
               states.COUNTRY_OF_ORIGIN = "FOUND";
             }
           }
+          if (!consolidated.BATCH_NUMBER) {
+            const m = text.match(/(?:BATCH|LOT|B\.?\s*NO|LOT\.?\s*NO)\.?\s*[:\-]?\s*([A-Za-z0-9\-_]{3,25})/i);
+            if (m) {
+              consolidated.BATCH_NUMBER = m[1].trim();
+              states.BATCH_NUMBER = "FOUND";
+            }
+          }
+          if (!consolidated.PRODUCT_NAME) {
+            const m = text.match(/(?:PRODUCT|ITEM|COMMODITY)\.?\s*(?:NAME)?\s*[:\-]?\s*([A-Za-z0-9 .,&]{3,40})/i);
+            if (m) {
+              consolidated.PRODUCT_NAME = m[1].trim();
+              states.PRODUCT_NAME = "FOUND";
+            }
+          }
         }
       });
 
@@ -1651,58 +1754,149 @@
     }
 
     function renderKeyDetailsAndChecklist(decls, photoCount) {
+      currentPhotoCount = photoCount;
       const states = decls._states || {};
-      const fields = [
-        { id: "MRP", label: "MRP (incl. of all taxes)", valId: "valMrp", badgeId: "badgeMrp", checkBadgeId: "checkBadgeMrp", iconId: "checkIconMrp" },
-        { id: "NET_QUANTITY", label: "Net Quantity", valId: "valNetQty", badgeId: "badgeNetQty", checkBadgeId: "checkBadgeNetQty", iconId: "checkIconNetQty" },
-        { id: "MANUFACTURER", label: "Manufacturer / Packer", valId: "valManufacturer", badgeId: "badgeManufacturer", checkBadgeId: "checkBadgeMfr", iconId: "checkIconMfr" },
-        { id: "MFG_DATE", label: "Manufacturing / Packing Date", valId: "valMfgDate", badgeId: "badgeMfgDate", checkBadgeId: "checkBadgeMfgDate", iconId: "checkIconMfgDate" },
-        { id: "EXPIRY_DATE", label: "Expiry Date", valId: "valExpiryDate", badgeId: "badgeExpiryDate", checkBadgeId: "checkBadgeExpiryDate", iconId: "checkIconExpiryDate" },
-        { id: "COUNTRY_OF_ORIGIN", label: "Country of Origin", valId: "valCountry", badgeId: "badgeCountry", checkBadgeId: "checkBadgeCountry", iconId: "checkIconCountry" }
-      ];
+      const savedCorrections = (window._lastSessionData && window._lastSessionData.corrected_declarations) || {};
+      const savedStatuses = (window._lastSessionData && window._lastSessionData.declaration_statuses) || {};
 
+      ALL_KEY_FIELDS.forEach(f => {
+        const ocrVal = decls[f.id];
+        // Retain pristine OCR text without losing original
+        if (originalExtractedDeclarations[f.id] === undefined || (ocrVal && !originalExtractedDeclarations[f.id])) {
+          originalExtractedDeclarations[f.id] = ocrVal || "";
+        }
+
+        // If user hasn't actively corrected in this session, initialize from backend saved or OCR
+        if (declarationStatuses[f.id] !== "MANUALLY_CORRECTED") {
+          if (savedCorrections[f.id] !== undefined && savedStatuses[f.id] === "MANUALLY_CORRECTED") {
+            currentEditedDeclarations[f.id] = savedCorrections[f.id];
+            declarationStatuses[f.id] = "MANUALLY_CORRECTED";
+          } else {
+            currentEditedDeclarations[f.id] = ocrVal || "";
+            if (ocrVal) {
+              declarationStatuses[f.id] = "AI_DETECTED";
+            } else if (states[f.id] === "UNCLEAR") {
+              declarationStatuses[f.id] = "NEEDS_REVIEW";
+            } else if (photoCount > 0) {
+              declarationStatuses[f.id] = "NOT_DETECTED";
+            } else {
+              declarationStatuses[f.id] = "PENDING";
+            }
+          }
+        }
+      });
+
+      // Synchronize batch number input if empty
+      const qrInput = document.getElementById("txtBatchQrInput");
+      if (qrInput && !qrInput.value && currentEditedDeclarations.BATCH_NUMBER) {
+        qrInput.value = currentEditedDeclarations.BATCH_NUMBER;
+      }
+
+      updateUIFromDeclarationState();
+    }
+
+    function updateUIFromDeclarationState() {
+      ALL_KEY_FIELDS.forEach(f => {
+        const inputEl = document.getElementById(f.inputId);
+        const revertBtn = document.getElementById(f.revertId);
+        const badgeEl = document.getElementById(f.badgeId);
+        const valEl = document.getElementById(f.valId);
+
+        const currentVal = currentEditedDeclarations[f.id] || "";
+        const origVal = originalExtractedDeclarations[f.id] || "";
+        const status = declarationStatuses[f.id] || (currentPhotoCount > 0 ? "NOT_DETECTED" : "PENDING");
+
+        // Keep input field updated if not actively focused
+        if (inputEl && document.activeElement !== inputEl) {
+          inputEl.value = currentVal;
+        }
+
+        // Visual distinction for corrected state
+        if (inputEl) {
+          inputEl.classList.toggle("is-corrected", status === "MANUALLY_CORRECTED");
+        }
+
+        // Show/hide revert button with pristine OCR preview
+        if (revertBtn) {
+          if (status === "MANUALLY_CORRECTED") {
+            revertBtn.style.display = "inline-flex";
+            revertBtn.title = origVal ? `Revert to original OCR: "${origVal}"` : "Revert to original (empty)";
+          } else {
+            revertBtn.style.display = "none";
+          }
+        }
+
+        // 4 Distinct manual correction statuses
+        if (badgeEl) {
+          if (status === "MANUALLY_CORRECTED") {
+            badgeEl.className = "badge-status-pill badge-corrected-pill";
+            badgeEl.innerText = "✎ Corrected";
+          } else if (status === "AI_DETECTED") {
+            badgeEl.className = "badge-status-pill badge-ai-pill";
+            badgeEl.innerText = "✨ AI detected";
+          } else if (status === "NEEDS_REVIEW") {
+            badgeEl.className = "badge-status-pill badge-review-pill";
+            badgeEl.innerText = "? Needs review";
+          } else if (status === "NOT_DETECTED") {
+            badgeEl.className = "badge-status-pill badge-not-detected-pill";
+            badgeEl.innerText = "⚠ Not detected";
+          } else {
+            badgeEl.className = "badge-status-pill badge-pending-pill";
+            badgeEl.innerText = "○ Pending";
+          }
+        }
+
+        // Legacy compatibility element
+        if (valEl) {
+          valEl.innerText = currentVal || (status === "NOT_DETECTED" ? "Not detected" : "--");
+        }
+      });
+
+      updateChecklistFromCurrentValues();
+
+      // Update comparison table if open
+      if (currentVerifiedRegistryData && document.getElementById("qrVerificationResultBox").style.display !== "none") {
+        renderConsumerComparison(currentVerifiedRegistryData);
+      }
+    }
+
+    function updateChecklistFromCurrentValues() {
       let foundCount = 0;
       let missingFields = [];
 
-      fields.forEach(f => {
-        const val = decls[f.id];
-        const state = states[f.id] || (val ? "FOUND" : (photoCount > 0 ? "MISSING" : "PENDING"));
-        const valEl = document.getElementById(f.valId);
-        const badgeEl = document.getElementById(f.badgeId);
+      STATUTORY_CHECKLIST_FIELDS.forEach(f => {
+        const val = (currentEditedDeclarations[f.id] || "").trim();
+        const status = declarationStatuses[f.id];
         const checkBadgeEl = document.getElementById(f.checkBadgeId);
         const iconEl = document.getElementById(f.iconId);
 
-        if (val) {
+        if (!checkBadgeEl || !iconEl) return;
+
+        if (status === "MANUALLY_CORRECTED" && val) {
           foundCount++;
-          valEl.innerText = val;
-          badgeEl.className = "badge-found-pill";
-          badgeEl.innerText = "✓ Found";
-          checkBadgeEl.className = "badge-pass";
+          checkBadgeEl.className = "badge badge-pass";
+          checkBadgeEl.innerText = "Corrected";
+          iconEl.innerText = "✓";
+          iconEl.style.color = "#1d4ed8";
+        } else if (status === "AI_DETECTED" && val) {
+          foundCount++;
+          checkBadgeEl.className = "badge badge-pass";
           checkBadgeEl.innerText = "Found";
           iconEl.innerText = "✓";
           iconEl.style.color = "#117c68";
-        } else if (state === "UNCLEAR") {
-          valEl.innerText = "Needs review";
-          badgeEl.className = "badge-uncertain-pill";
-          badgeEl.innerText = "? Needs review";
-          checkBadgeEl.className = "badge-warning";
-          checkBadgeEl.innerText = "Inconclusive";
+        } else if (status === "NEEDS_REVIEW") {
+          checkBadgeEl.className = "badge badge-warning";
+          checkBadgeEl.innerText = "Needs review";
           iconEl.innerText = "?";
           iconEl.style.color = "#f59e0b";
-        } else if (photoCount > 0) {
+        } else if (currentPhotoCount > 0) {
           missingFields.push(f.label);
-          valEl.innerText = "Not detected";
-          badgeEl.className = "badge-missing-pill";
-          badgeEl.innerText = "⚠ Missing";
-          checkBadgeEl.className = "badge-warning";
+          checkBadgeEl.className = "badge badge-warning";
           checkBadgeEl.innerText = "Not detected";
           iconEl.innerText = "⚠";
-          iconEl.style.color = "#f59e0b";
+          iconEl.style.color = "#ef4444";
         } else {
-          valEl.innerText = "--";
-          badgeEl.className = "badge-uncertain-pill";
-          badgeEl.innerText = "○ Pending";
-          checkBadgeEl.className = "badge-neutral";
+          checkBadgeEl.className = "badge badge-neutral";
           checkBadgeEl.innerText = "Pending";
           iconEl.innerText = "○";
           iconEl.style.color = "#9ca3af";
@@ -1710,20 +1904,87 @@
       });
 
       // Completion badge
-      const pct = Math.round((foundCount / fields.length) * 100);
+      const totalStatutory = STATUTORY_CHECKLIST_FIELDS.length;
+      const pct = Math.round((foundCount / totalStatutory) * 100);
       const progBadge = document.getElementById("checklistProgressBadge");
-      progBadge.innerText = `${pct}% Complete`;
-      if (pct === 100) progBadge.className = "checklist-progress-pill complete";
-      else progBadge.className = "checklist-progress-pill";
+      if (progBadge) {
+        progBadge.innerText = `${pct}% Complete`;
+        progBadge.className = pct === 100 ? "checklist-progress-pill complete" : "checklist-progress-pill";
+      }
 
       // Missing alert banner
       const alertBox = document.getElementById("missingDeclarationAlert");
-      if (missingFields.length > 0 && photoCount > 0) {
-        alertBox.style.display = "flex";
-        document.getElementById("missingAlertTitle").innerText = `${missingFields.length} declaration${missingFields.length > 1 ? 's' : ''} unverified`;
-        document.getElementById("missingAlertDesc").innerText = `${missingFields[0]} was not detected in captured evidence. Capture additional package sides to complete verification.`;
-      } else {
-        alertBox.style.display = "none";
+      if (alertBox) {
+        if (missingFields.length > 0 && currentPhotoCount > 0) {
+          alertBox.style.display = "flex";
+          const titleEl = document.getElementById("missingAlertTitle");
+          const descEl = document.getElementById("missingAlertDesc");
+          if (titleEl) titleEl.innerText = `${missingFields.length} declaration${missingFields.length > 1 ? 's' : ''} unverified`;
+          if (descEl) descEl.innerText = `${missingFields[0]} was not detected in captured evidence. Capture additional package sides or review declarations.`;
+        } else {
+          alertBox.style.display = "none";
+        }
+      }
+    }
+
+    function initEditableFields() {
+      ALL_KEY_FIELDS.forEach(f => {
+        const inputEl = document.getElementById(f.inputId);
+        const revertBtn = document.getElementById(f.revertId);
+
+        if (inputEl) {
+          inputEl.addEventListener("input", (e) => {
+            const newVal = e.target.value;
+            const origVal = originalExtractedDeclarations[f.id] || "";
+            currentEditedDeclarations[f.id] = newVal;
+
+            if (newVal === origVal && origVal !== "") {
+              declarationStatuses[f.id] = "AI_DETECTED";
+            } else if (newVal.trim() === "" && origVal.trim() === "") {
+              declarationStatuses[f.id] = currentPhotoCount > 0 ? "NOT_DETECTED" : "PENDING";
+            } else {
+              declarationStatuses[f.id] = "MANUALLY_CORRECTED";
+            }
+
+            if (f.id === "BATCH_NUMBER") {
+              const qrInput = document.getElementById("txtBatchQrInput");
+              if (qrInput && qrInput.value !== newVal) qrInput.value = newVal;
+            }
+
+            updateUIFromDeclarationState();
+          });
+        }
+
+        if (revertBtn) {
+          revertBtn.addEventListener("click", () => {
+            const origVal = originalExtractedDeclarations[f.id] || "";
+            const inputEl = document.getElementById(f.inputId);
+            if (inputEl) inputEl.value = origVal;
+            currentEditedDeclarations[f.id] = origVal;
+            if (origVal.trim() !== "") {
+              declarationStatuses[f.id] = "AI_DETECTED";
+            } else {
+              declarationStatuses[f.id] = currentPhotoCount > 0 ? "NOT_DETECTED" : "PENDING";
+            }
+            if (f.id === "BATCH_NUMBER") {
+              const qrInput = document.getElementById("txtBatchQrInput");
+              if (qrInput) qrInput.value = origVal;
+            }
+            updateUIFromDeclarationState();
+          });
+        }
+      });
+
+      // Synchronize Batch Number input in QR card with Key Details
+      const qrInput = document.getElementById("txtBatchQrInput");
+      if (qrInput) {
+        qrInput.addEventListener("input", (e) => {
+          const bInput = document.getElementById("inputBatchNumber");
+          if (bInput && bInput.value !== e.target.value) {
+            bInput.value = e.target.value;
+            bInput.dispatchEvent(new Event("input"));
+          }
+        });
       }
     }
 

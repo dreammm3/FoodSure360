@@ -46,6 +46,16 @@ def evaluate_rules(category: str, coverage: dict, measurements: list, rules_dir:
             })
             continue
 
+        if status_for_field == "MANUALLY_CORRECTED":
+            findings.append({
+                "rule_id": rule["rule_id"],
+                "requirement": rule["requirement"],
+                "status": "INCONCLUSIVE",
+                "evidence_image_id": "USER_CORRECTION",
+                "explanation": f"Declaration for {field} was manually entered/corrected; retained in review status pending physical verification.",
+            })
+            continue
+
         threshold_field = rule.get("threshold_field")
         if threshold_field:
             m = next((m for m in measurements if m.get("field") == threshold_field), None)

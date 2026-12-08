@@ -281,11 +281,16 @@ async function submitComplaint(payload) {
 /**
  * Persist and finalize session result via POST /api/v1/sessions/{id}/save
  */
-async function saveSessionResult(sessionId) {
+async function saveSessionResult(sessionId, payload = null) {
   const targetId = sessionId || currentSessionId;
   if (!targetId) throw new Error("No active session to save");
   const url = `${API_BASE}/api/v1/sessions/${targetId}/save`;
-  const res = await fetch(url, { method: "POST" });
+  const fetchOpts = { method: "POST" };
+  if (payload) {
+    fetchOpts.headers = { "Content-Type": "application/json" };
+    fetchOpts.body = JSON.stringify(payload);
+  }
+  const res = await fetch(url, fetchOpts);
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data.detail || data.message || `Save failed (${res.status})`);

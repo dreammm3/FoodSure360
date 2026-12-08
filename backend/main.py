@@ -11,7 +11,7 @@ from typing import Optional
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, HTTPException, UploadFile, Form, status, Query
+from fastapi import FastAPI, HTTPException, UploadFile, Form, status, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
@@ -21,6 +21,7 @@ logger = logging.getLogger("foodsure.api")
 try:
     from backend.models.schemas import (
         SessionCreateRequest,
+        SessionSaveRequest,
         ComplaintCreateRequest,
         ProductVerificationResponse,
         ComplaintResponse,
@@ -37,6 +38,7 @@ try:
 except ImportError:
     from models.schemas import (
         SessionCreateRequest,
+        SessionSaveRequest,
         ComplaintCreateRequest,
         ProductVerificationResponse,
         ComplaintResponse,
@@ -222,7 +224,7 @@ async def _upload_photo_handler(
     }
 
 
-def _evaluate_session_handler(session_id: str):
+def _evaluate_session_handler(session_id: str, corrected_declarations: dict | None = None):
     session = db.get_session(session_id)
     if not session:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found")
@@ -233,7 +235,12 @@ def _evaluate_session_handler(session_id: str):
         if rec.get("accepted") and rec.get("declarations")
     }
 
-    cov_result = coverage_service.build_coverage(session["category"], per_image_declarations)
+    # Merge session-level stored corrections with any passed corrections
+    active_corrections = dict(session.get("corrected_declarations") or {})
+    if corrected_declarations:
+        active_corrections.update(corrected_declarations)
+
+    cov_result = coverage_service.build_coverage(session["category"], per_image_declarations, corrected_declarations=active_corrections)
     coverage = cov_result["coverage"]
     missing = coverage_service.missing_evidence_list(coverage)
 
@@ -371,14 +378,26 @@ def legacy_evaluate_session(session_id: str):
 
 @app.post("/api/v1/sessions/{session_id}/save")
 @app.post("/session/{session_id}/save")
-def api_save_session(session_id: str):
+def api_save_session(session_id: str, payload: Optional[SessionSaveRequest] = None):
     """Persist and finalize the inspection/verification session record."""
     session = db.get_session(session_id)
     if not session:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found")
-    if not session.get("last_evaluation"):
-        _evaluate_session_handler(session_id)
-        session = db.get_session(session_id)
+
+    if payload:
+        if payload.corrected_declarations is not None:
+            session["corrected_declarations"] = payload.corrected_declarations
+        if payload.declaration_statuses is not None:
+            session["declaration_statuses"] = payload.declaration_statuses
+        if payload.product_identifier:
+            session["product_identifier"] = payload.product_identifier
+        if payload.batch_number:
+            session["batch_number"] = payload.batch_number
+        if payload.notes:
+            session["notes"] = payload.notes
+
+    _evaluate_session_handler(session_id, session.get("corrected_declarations"))
+    session = db.get_session(session_id)
     session["status"] = "COMPLETED"
     session["saved_at"] = datetime.now(timezone.utc).isoformat()
     db._persist()
@@ -391,6 +410,8 @@ def api_save_session(session_id: str):
         "verdict": last_eval.get("verdict", "COMPLETED"),
         "audit_hash": last_eval.get("audit_hash") or last_eval.get("evidence_hash"),
         "coverage": last_eval.get("coverage", {}),
+        "corrected_declarations": session.get("corrected_declarations", {}),
+        "declaration_statuses": session.get("declaration_statuses", {}),
     }
 
 
@@ -451,6 +472,39 @@ def health():
 # FoodSure 360: QR Verification & Batch Traceability Endpoints
 # ============================================================================
 
+def _resolve_base_url(request: Request, client_base_url: Optional[str] = None) -> str:
+    """Resolve reachable base URL for generating verification QR codes.
+    
+    Precedence:
+    1. Explicit FOODSURE_BASE_URL or BASE_URL environment variable.
+    2. Client-provided base_url query parameter (e.g. window.location.origin).
+    3. Incoming HTTP request Host / X-Forwarded headers (automatic LAN/proxy detection).
+    4. Fallback default: http://localhost:8000.
+    """
+    configured = qr_service.get_configured_base_url()
+    if configured:
+        return configured
+
+    if client_base_url and client_base_url.strip():
+        return client_base_url.strip().rstrip("/")
+
+    try:
+        forwarded_proto = request.headers.get("x-forwarded-proto")
+        scheme = forwarded_proto.split(",")[0].strip() if forwarded_proto else request.url.scheme
+
+        forwarded_host = request.headers.get("x-forwarded-host")
+        host = forwarded_host.split(",")[0].strip() if forwarded_host else request.headers.get("host")
+
+        if host:
+            return f"{scheme}://{host}".rstrip("/")
+        if request.base_url:
+            return str(request.base_url).rstrip("/")
+    except Exception:
+        pass
+
+    return "http://localhost:8000"
+
+
 def _handle_verify(identifier: str):
     status_code, response = verification_service.verify_qr_identifier(identifier)
     data = response.model_dump() if hasattr(response, "model_dump") else response.dict()
@@ -468,24 +522,37 @@ def api_verify_identifier_path(identifier: str):
 
 @app.get("/api/v1/verify")
 @app.get("/verify")
-def api_verify_identifier_query(code: str = Query(..., description="QR verification identifier")):
-    """Verify product record by query parameter 'code'."""
-    return _handle_verify(code)
+def api_verify_identifier_query(
+    token: Optional[str] = Query(None, description="QR verification token"),
+    code: Optional[str] = Query(None, description="QR verification identifier (alias)"),
+    id: Optional[str] = Query(None, description="QR verification identifier (alias)"),
+):
+    """Verify product record by query parameter 'token' (or legacy aliases 'code' / 'id')."""
+    ident = token or code or id
+    if not ident:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Missing verification token. Supply '?token=FS360-...'")
+    return _handle_verify(ident)
 
 
 @app.get("/api/v1/registry/batches")
 @app.get("/registry/batches")
-def api_list_registry_batches():
-    """List registered demonstration batches with their QR identifiers for UI selection."""
+def api_list_registry_batches(
+    request: Request,
+    base_url: Optional[str] = Query(None, description="Optional reachable base URL override"),
+):
+    """List registered demonstration batches with their QR identifiers and full verification URLs for UI selection."""
     batches = registry.list_batches()
+    effective_base = _resolve_base_url(request, base_url)
     enriched = []
     for b in batches:
         prod = registry.get_product(b.get("product_id", ""))
-        qr_data = qr_service.get_batch_qr_code(b["batch_id"])
+        qr_data = qr_service.get_batch_qr_code(b["batch_id"], base_url=effective_base)
         item = dict(b)
         item["product_name"] = prod.get("name") if prod else "Unknown Product"
         item["product_brand"] = prod.get("brand") if prod else ""
         item["qr_image_data_uri"] = qr_data.get("qr_image_data_uri") if qr_data else None
+        item["qr_payload"] = qr_data.get("qr_payload") if qr_data else None
+        item["verification_url"] = qr_data.get("verification_url") if qr_data else None
         enriched.append(item)
     return enriched
 
@@ -524,7 +591,11 @@ def api_get_product(product_id: str):
 
 @app.post("/api/v1/registry/batches", status_code=status.HTTP_201_CREATED)
 @app.post("/registry/batches", status_code=status.HTTP_201_CREATED)
-def api_create_batch(payload: BatchCreateRequest):
+def api_create_batch(
+    payload: BatchCreateRequest,
+    request: Request,
+    base_url: Optional[str] = Query(None, description="Optional reachable base URL override"),
+):
     """Create a new batch for an existing product and generate a unique QR identifier."""
     try:
         batch = registry.create_batch(
@@ -534,9 +605,12 @@ def api_create_batch(payload: BatchCreateRequest):
             expiry_declaration=payload.expiry_declaration,
             notes=payload.notes,
         )
-        qr_data = qr_service.get_batch_qr_code(batch["batch_id"])
+        effective_base = _resolve_base_url(request, base_url)
+        qr_data = qr_service.get_batch_qr_code(batch["batch_id"], base_url=effective_base)
         res = dict(batch)
         res["qr_image_data_uri"] = qr_data.get("qr_image_data_uri") if qr_data else None
+        res["qr_payload"] = qr_data.get("qr_payload") if qr_data else None
+        res["verification_url"] = qr_data.get("verification_url") if qr_data else None
         return res
     except ValueError as err:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(err))
@@ -544,16 +618,23 @@ def api_create_batch(payload: BatchCreateRequest):
 
 @app.get("/api/v1/registry/batches/{batch_id}")
 @app.get("/registry/batches/{batch_id}")
-def api_get_batch(batch_id: str):
+def api_get_batch(
+    batch_id: str,
+    request: Request,
+    base_url: Optional[str] = Query(None, description="Optional reachable base URL override"),
+):
     """Retrieve details for a single registered batch."""
     batch = registry.get_batch(batch_id)
     if not batch:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Batch '{batch_id}' not found in registry.")
     prod = registry.get_product(batch.get("product_id", ""))
-    qr_data = qr_service.get_batch_qr_code(batch_id)
+    effective_base = _resolve_base_url(request, base_url)
+    qr_data = qr_service.get_batch_qr_code(batch_id, base_url=effective_base)
     res = dict(batch)
     res["product"] = prod
     res["qr_image_data_uri"] = qr_data.get("qr_image_data_uri") if qr_data else None
+    res["qr_payload"] = qr_data.get("qr_payload") if qr_data else None
+    res["verification_url"] = qr_data.get("verification_url") if qr_data else None
     return res
 
 
@@ -564,12 +645,16 @@ def api_get_registry_stats():
     return registry.get_registry_stats()
 
 
-
 @app.get("/api/v1/registry/qr/{batch_id}")
 @app.get("/registry/qr/{batch_id}")
-def api_get_batch_qr_info(batch_id: str):
+def api_get_batch_qr_info(
+    batch_id: str,
+    request: Request,
+    base_url: Optional[str] = Query(None, description="Optional reachable base URL override"),
+):
     """Retrieve QR code metadata and base64 Data URI for a registered batch."""
-    qr_info = qr_service.get_batch_qr_code(batch_id)
+    effective_base = _resolve_base_url(request, base_url)
+    qr_info = qr_service.get_batch_qr_code(batch_id, base_url=effective_base)
     if not qr_info:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Batch '{batch_id}' not found in registry")
     return qr_info
@@ -577,8 +662,12 @@ def api_get_batch_qr_info(batch_id: str):
 
 @app.get("/api/v1/registry/qr/{batch_id}/image")
 @app.get("/registry/qr/{batch_id}/image")
-def api_download_batch_qr_image(batch_id: str):
-    """Download PNG QR code image for demonstration."""
+def api_download_batch_qr_image(
+    batch_id: str,
+    request: Request,
+    base_url: Optional[str] = Query(None, description="Optional reachable base URL override"),
+):
+    """Download PNG QR code image encoding the complete navigable verification URL."""
     batch = registry.get_batch(batch_id)
     if not batch:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Batch '{batch_id}' not found in registry")
@@ -586,7 +675,9 @@ def api_download_batch_qr_image(batch_id: str):
     if not qr_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "QR identifier not assigned to this batch")
     
-    img_bytes = qr_service.render_qr_image_bytes(qr_id)
+    effective_base = _resolve_base_url(request, base_url)
+    verification_url = qr_service.build_verification_url(qr_id, base_url=effective_base)
+    img_bytes = qr_service.render_qr_image_bytes(verification_url)
     return Response(
         content=img_bytes,
         media_type="image/png",
@@ -629,6 +720,15 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/svg+xml", ".svg")
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+@app.get("/", include_in_schema=False)
+def root_index():
+    """Serve the Consumer Verification page at root URL."""
+    verify_path = FRONTEND_DIR / "verify.html"
+    if verify_path.exists():
+        return FileResponse(verify_path)
+    return JSONResponse(status_code=404, content={"message": "Frontend verify.html not found"})
+
 if FRONTEND_DIR.exists():
     assets_dir = FRONTEND_DIR / "assets"
     if assets_dir.exists():

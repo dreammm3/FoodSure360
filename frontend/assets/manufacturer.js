@@ -101,7 +101,8 @@
 
     // 3. Fetch batches for overview
     try {
-      const batchRes = await fetch(`${apiBase}/api/v1/registry/batches`);
+      const clientOrigin = window.location.origin;
+      const batchRes = await fetch(`${apiBase}/api/v1/registry/batches?base_url=${encodeURIComponent(clientOrigin)}`);
       if (batchRes.ok) {
         const batches = await batchRes.json();
         const bList = document.getElementById('overviewBatchesList');
@@ -245,7 +246,8 @@
 
     // 2. Fetch and render batches grid
     try {
-      const bRes = await fetch(`${apiBase}/api/v1/registry/batches`);
+      const clientOrigin = window.location.origin;
+      const bRes = await fetch(`${apiBase}/api/v1/registry/batches?base_url=${encodeURIComponent(clientOrigin)}`);
       if (bRes.ok) {
         const batches = await bRes.json();
         batchCountBadge.textContent = batches.length;
@@ -299,7 +301,7 @@
                 <button class="btn-pill btn-pill-secondary" style="font-size:0.75rem;padding:0.35rem 0.75rem;" onclick="window.previewBatchConsumer('${b.batch_id}')">
                   👁️ Consumer Preview
                 </button>
-                <a href="${apiBase}/api/v1/registry/qr/${b.batch_id}/image" download class="btn-pill btn-pill-secondary" style="font-size:0.75rem;padding:0.35rem 0.75rem;text-decoration:none;">
+                <a href="${apiBase}/api/v1/registry/qr/${b.batch_id}/image?base_url=${encodeURIComponent(clientOrigin)}" download class="btn-pill btn-pill-secondary" style="font-size:0.75rem;padding:0.35rem 0.75rem;text-decoration:none;">
                   ⬇ PNG
                 </a>
               </div>
@@ -328,7 +330,8 @@
     }
 
     try {
-      const res = await fetch(`${apiBase}/api/v1/registry/batches`, {
+      const clientOrigin = window.location.origin;
+      const res = await fetch(`${apiBase}/api/v1/registry/batches?base_url=${encodeURIComponent(clientOrigin)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -409,14 +412,15 @@
 
     currentQrBatchId = batchId;
     const apiBase = typeof getApiBase === 'function' ? getApiBase() : '';
+    const clientOrigin = window.location.origin;
 
     try {
-      const res = await fetch(`${apiBase}/api/v1/registry/qr/${batchId}`);
+      const res = await fetch(`${apiBase}/api/v1/registry/qr/${batchId}?base_url=${encodeURIComponent(clientOrigin)}`);
       if (!res.ok) throw new Error('Failed to retrieve QR code metadata');
       const data = await res.json();
 
       // Retrieve batch details for product name
-      const bRes = await fetch(`${apiBase}/api/v1/registry/batches/${batchId}`);
+      const bRes = await fetch(`${apiBase}/api/v1/registry/batches/${batchId}?base_url=${encodeURIComponent(clientOrigin)}`);
       const bData = bRes.ok ? await bRes.json() : {};
 
       qrPlaceholder.style.display = 'none';
@@ -427,7 +431,14 @@
       qrDisplayImg.src = data.qr_image_data_uri;
       qrDisplayToken.textContent = data.qr_identifier;
 
-      btnDownloadQrPng.href = `${apiBase}/api/v1/registry/qr/${batchId}/image`;
+      const effectiveUrl = data.verification_url || `${clientOrigin}/verify.html?token=${data.qr_identifier}`;
+      const qrDisplayUrlLink = document.getElementById('qrDisplayUrlLink');
+      if (qrDisplayUrlLink) {
+        qrDisplayUrlLink.href = effectiveUrl;
+        qrDisplayUrlLink.textContent = effectiveUrl;
+      }
+
+      btnDownloadQrPng.href = `${apiBase}/api/v1/registry/qr/${batchId}/image?base_url=${encodeURIComponent(clientOrigin)}`;
     } catch (err) {
       alert(`Could not display QR code: ${err.message}`);
     }

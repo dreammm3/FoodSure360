@@ -537,11 +537,78 @@
   // API VERIFICATION CALL & RESULT RENDERING
   // =========================================================================
 
+  function extractTokenFromInput(raw) {
+    if (!raw) return '';
+    let val = raw.trim();
+    if (val.includes('token=')) {
+      val = val.split('token=')[1].split('&')[0].split('#')[0];
+    } else if (val.includes('code=')) {
+      val = val.split('code=')[1].split('&')[0].split('#')[0];
+    } else if (val.includes('id=')) {
+      val = val.split('id=')[1].split('&')[0].split('#')[0];
+    } else if (val.includes('/verify/')) {
+      val = val.split('/verify/')[1].split('?')[0].split('#')[0];
+    }
+    return decodeURIComponent(val).trim();
+  }
+
+  function renderMissingTokenError(message) {
+    if (verificationLoadingBox) verificationLoadingBox.style.display = 'none';
+    if (recallAlertBox) recallAlertBox.style.display = 'none';
+
+    if (resultStatusBanner) {
+      resultStatusBanner.className = 'result-status-banner UNKNOWN_CODE';
+    }
+    if (resultStatusBadge) {
+      resultStatusBadge.className = 'tag-pill';
+      resultStatusBadge.style.background = '#fef3c7';
+      resultStatusBadge.style.color = '#b45309';
+      resultStatusBadge.textContent = '⚠️ Missing Token';
+    }
+    if (resultBannerIcon) resultBannerIcon.textContent = '⚠️';
+    if (resultBannerTitle) resultBannerTitle.textContent = 'No Verification Token Supplied';
+    if (resultBannerMessage) {
+      resultBannerMessage.textContent = message || 'No product verification token was provided in the URL query string. Please scan a valid FoodSure 360 QR code or enter an identifier manually.';
+    }
+
+    if (resProductName) resProductName.textContent = 'Not available';
+    if (resBrand) resBrand.textContent = 'Not available';
+    if (resCategory) resCategory.textContent = 'PACKAGED_FOOD';
+    if (resProductId) resProductId.textContent = 'Not available';
+    if (resBatchNumber) resBatchNumber.textContent = 'Not available';
+    if (resQrIdentifier) resQrIdentifier.textContent = 'None provided';
+    if (resManufacturer) resManufacturer.textContent = 'Not available';
+    if (resAllergensContainer) resAllergensContainer.innerHTML = '<span style="font-size: 0.85rem; color: var(--text-muted);">Not available</span>';
+    if (resIngredientsContainer) resIngredientsContainer.innerHTML = '<span style="font-size: 0.85rem; color: var(--text-muted);">Not available</span>';
+    if (resExpiryBadge) {
+      resExpiryBadge.textContent = 'NOT_AVAILABLE';
+      resExpiryBadge.className = 'badge badge-neutral';
+    }
+    if (resMfgDate) resMfgDate.textContent = 'Not declared';
+    if (resExpiryDecl) resExpiryDecl.textContent = 'Not declared';
+    if (resParsedDate) resParsedDate.textContent = 'Not available';
+    if (resExpiryExplanation) resExpiryExplanation.textContent = 'A valid packaging token is required to retrieve master dates and assess product validity.';
+    if (resDataSource) resDataSource.textContent = 'SYSTEM';
+    if (resVerifiedAtText) resVerifiedAtText.textContent = new Date().toLocaleString();
+
+    if (verificationResultsCard) {
+      verificationResultsCard.style.display = 'block';
+      verificationResultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   async function verifyIdentifier(identifier) {
     if (isVerifying) return;
-    isVerifying = true;
 
-    const cleanCode = identifier.trim();
+    const rawInput = (identifier || '').trim();
+    const cleanCode = extractTokenFromInput(rawInput);
+
+    if (!cleanCode) {
+      renderMissingTokenError('Please enter or scan a valid product verification token.');
+      return;
+    }
+
+    isVerifying = true;
     if (manualCodeInput) manualCodeInput.value = cleanCode;
 
     // Show loading indicator
@@ -558,10 +625,10 @@
       const data = await res.json();
       console.log('[VERIFY] Response received:', res.status, data);
 
-      renderVerificationResults(res.status, data);
+      renderVerificationResults(res.status, data, cleanCode);
     } catch (fetchErr) {
       console.error('[VERIFY] Network or server error:', fetchErr);
-      renderVerificationError(fetchErr.message);
+      renderVerificationError(fetchErr.message, cleanCode);
     } finally {
       isVerifying = false;
       if (verificationLoadingBox) verificationLoadingBox.style.display = 'none';
@@ -572,8 +639,14 @@
     }
   }
 
-  function renderVerificationResults(httpStatus, data) {
-    const status = data.verification_status || (httpStatus === 404 ? 'UNKNOWN_CODE' : 'UNKNOWN_CODE');
+  function renderVerificationResults(httpStatus, data, cleanCode) {
+    const rawStatus = data.verification_status;
+    let status = rawStatus;
+    if (httpStatus === 400) {
+      status = 'INVALID_TOKEN';
+    } else if (httpStatus === 404 || !status) {
+      status = 'UNKNOWN_CODE';
+    }
     
     if (resultStatusBanner) {
       resultStatusBanner.className = `result-status-banner ${status}`;
@@ -618,7 +691,20 @@
       if (resultBannerIcon) resultBannerIcon.textContent = '⚠️';
       if (resultBannerTitle) resultBannerTitle.textContent = 'Incomplete Registry Record Detected';
       if (resultBannerMessage) resultBannerMessage.textContent = 'This verification identifier exists in the registry, but the product or batch record is missing critical statutory declarations (e.g. manufacturer name, declared allergens, or valid manufacturing/expiry dates). It is not certified as complete.';
-    } else if (status === 'UNKNOWN_CODE') {
+    } else if (status === 'INVALID_TOKEN') {
+      if (resultStatusBadge) {
+        resultStatusBadge.className = 'tag-pill';
+        resultStatusBadge.style.background = '#fee2e2';
+        resultStatusBadge.style.color = '#991b1b';
+        resultStatusBadge.textContent = '⚠️ Invalid Token Format';
+      }
+      if (resultBannerIcon) resultBannerIcon.textContent = '⚠️';
+      if (resultBannerTitle) resultBannerTitle.textContent = 'Invalid Verification Token Format';
+      if (resultBannerMessage) {
+        resultBannerMessage.textContent = (data.recall && data.recall.reason) || 'The provided token is not valid. Verification tokens must contain 4-64 alphanumeric characters, dashes, or underscores.';
+      }
+    } else {
+      // UNKNOWN_CODE
       if (resultStatusBadge) {
         resultStatusBadge.className = 'tag-pill';
         resultStatusBadge.style.background = '#f1f5f9';
@@ -627,19 +713,22 @@
       }
       if (resultBannerIcon) resultBannerIcon.textContent = '❓';
       if (resultBannerTitle) resultBannerTitle.textContent = 'Unregistered / Unknown Identifier';
-      if (resultBannerMessage) resultBannerMessage.textContent = 'No matching product or batch record was found in the FoodSure 360 registry for this identifier. It cannot be verified against official declarations or recall records.';
+      if (resultBannerMessage) {
+        resultBannerMessage.textContent = (data.recall && data.recall.reason) || `No matching product or batch record was found in the FoodSure 360 registry for identifier '${cleanCode}'. It cannot be verified against official declarations or recall records.`;
+      }
     }
 
-    // 2. Populate Product & Batch Data
-    const prod = data.product;
-    const batch = data.batch;
+    // 2. Populate Product & Batch Data (safely using textContent, never fabricated)
+    const isSuccess = (status === 'VERIFIED_RECORD' || status === 'RECALLED_BATCH' || status === 'INCOMPLETE_RECORD');
+    const prod = isSuccess ? data.product : null;
+    const batch = isSuccess ? data.batch : null;
 
-    if (resProductName) resProductName.textContent = prod && prod.name ? prod.name : (status === 'UNKNOWN_CODE' ? 'Unknown Product' : 'Not available');
-    if (resBrand) resBrand.textContent = prod && prod.brand ? prod.brand : 'Not available';
+    if (resProductName) resProductName.textContent = prod && prod.name ? prod.name : (isSuccess ? 'Registered Commodity' : 'Unregistered / Unknown Product');
+    if (resBrand) resBrand.textContent = prod && prod.brand ? prod.brand : (isSuccess ? 'Not specified' : 'Not available');
     if (resCategory) resCategory.textContent = prod && prod.category ? prod.category : 'PACKAGED_FOOD';
     if (resProductId) resProductId.textContent = prod && prod.product_id ? prod.product_id : 'Not available';
     if (resBatchNumber) resBatchNumber.textContent = batch && batch.batch_number ? batch.batch_number : 'Not available';
-    if (resQrIdentifier) resQrIdentifier.textContent = batch && batch.qr_identifier ? batch.qr_identifier : (manualCodeInput ? manualCodeInput.value.trim().toUpperCase() : 'Not available');
+    if (resQrIdentifier) resQrIdentifier.textContent = batch && batch.qr_identifier ? batch.qr_identifier : (cleanCode || 'Not available');
     if (resManufacturer) resManufacturer.textContent = prod && prod.manufacturer ? prod.manufacturer : 'Not available';
 
     // Allergens
@@ -653,7 +742,7 @@
           resAllergensContainer.appendChild(tag);
         });
       } else {
-        resAllergensContainer.innerHTML = `<span style="font-size: 0.85rem; color: var(--text-muted);">${status === 'UNKNOWN_CODE' ? 'Not available' : 'None declared'}</span>`;
+        resAllergensContainer.innerHTML = `<span style="font-size: 0.85rem; color: var(--text-muted);">${isSuccess ? 'None declared' : 'Not available'}</span>`;
       }
     }
 
@@ -668,12 +757,12 @@
           resIngredientsContainer.appendChild(tag);
         });
       } else {
-        resIngredientsContainer.innerHTML = `<span style="font-size: 0.85rem; color: var(--text-muted);">${status === 'UNKNOWN_CODE' ? 'Not available' : 'Not available'}</span>`;
+        resIngredientsContainer.innerHTML = `<span style="font-size: 0.85rem; color: var(--text-muted);">Not available</span>`;
       }
     }
 
     // 3. Expiry Assessment Integration
-    const exp = data.expiry_assessment;
+    const exp = isSuccess ? data.expiry_assessment : null;
     if (exp && exp.state) {
       if (resExpiryBadge) {
         resExpiryBadge.textContent = exp.state;
@@ -692,17 +781,21 @@
       if (resExpiryExplanation) resExpiryExplanation.textContent = exp.explanation || 'Expiry evaluation completed.';
     } else {
       if (resExpiryBadge) {
-        resExpiryBadge.textContent = 'INCONCLUSIVE';
+        resExpiryBadge.textContent = isSuccess ? 'INCONCLUSIVE' : 'NOT_AVAILABLE';
         resExpiryBadge.className = 'badge badge-neutral';
       }
       if (resMfgDate) resMfgDate.textContent = 'Not available';
       if (resExpiryDecl) resExpiryDecl.textContent = 'Not available';
       if (resParsedDate) resParsedDate.textContent = 'Not available';
-      if (resExpiryExplanation) resExpiryExplanation.textContent = 'No reliable date declarations available in registered batch record.';
+      if (resExpiryExplanation) {
+        resExpiryExplanation.textContent = isSuccess
+          ? 'No reliable date declarations available in registered batch record.'
+          : 'No date assessment available for unregistered identifier.';
+      }
     }
 
     // Verified Timestamp and Provenance
-    if (resDataSource) resDataSource.textContent = 'SIMULATED DEMO DATA';
+    if (resDataSource) resDataSource.textContent = isSuccess ? (data.data_source || 'SIMULATED DEMO DATA') : 'SYSTEM';
     if (resVerifiedAtText) resVerifiedAtText.textContent = data.verified_at ? new Date(data.verified_at).toLocaleString() : new Date().toLocaleString();
 
     // Prepare Complaint Modal bindings
@@ -710,7 +803,7 @@
     if (cmpBatchId) cmpBatchId.value = (batch && batch.batch_id) || '';
   }
 
-  function renderVerificationError(errorMessage) {
+  function renderVerificationError(errorMessage, cleanCode) {
     if (resultStatusBanner) resultStatusBanner.className = 'result-status-banner UNKNOWN_CODE';
     if (resultStatusBadge) {
       resultStatusBadge.className = 'badge badge-non-compliant';
@@ -725,7 +818,7 @@
     if (resCategory) resCategory.textContent = 'Unavailable';
     if (resProductId) resProductId.textContent = 'Unavailable';
     if (resBatchNumber) resBatchNumber.textContent = 'Unavailable';
-    if (resQrIdentifier) resQrIdentifier.textContent = manualCodeInput ? manualCodeInput.value.trim().toUpperCase() : '';
+    if (resQrIdentifier) resQrIdentifier.textContent = cleanCode || (manualCodeInput ? manualCodeInput.value.trim().toUpperCase() : '');
     if (resManufacturer) resManufacturer.textContent = 'Unavailable';
     if (resAllergensContainer) resAllergensContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">Unavailable</span>';
     if (resIngredientsContainer) resIngredientsContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">Unavailable</span>';
@@ -844,14 +937,32 @@
 
   function checkUrlParams() {
     const urlParams = new URLSearchParams(window.location.search);
-    const codeParam = urlParams.get('code') || urlParams.get('id');
-    if (codeParam) {
-      if (manualCodeInput) manualCodeInput.value = codeParam;
-      verifyIdentifier(codeParam);
+    const hasParam = urlParams.has('token') || urlParams.has('code') || urlParams.has('id');
+
+    if (hasParam) {
+      const rawParam = urlParams.get('token') ?? urlParams.get('code') ?? urlParams.get('id');
+      const cleanToken = extractTokenFromInput(rawParam);
+
+      if (!cleanToken) {
+        // Query param exists but is empty (e.g. ?token=) -> show clear error state without fabricating data
+        renderMissingTokenError('The verification link does not contain a product token. Please scan a complete QR code or enter an identifier.');
+      } else {
+        if (manualCodeInput) manualCodeInput.value = cleanToken;
+        document.querySelectorAll('.food-chip').forEach((chip) => {
+          if (chip.getAttribute('data-code') === cleanToken) {
+            chip.classList.add('active');
+          } else {
+            chip.classList.remove('active');
+          }
+        });
+        verifyIdentifier(cleanToken);
+      }
     } else {
-      // Auto-verify default demonstration item on initial landing
-      const initialCode = (manualCodeInput && manualCodeInput.value.trim()) || 'FS360-Q7A2-9K1M-DEMO';
-      verifyIdentifier(initialCode);
+      // Direct navigation to verify.html without query parameters
+      // Ready for user entry/scan without fabricating product data
+      if (manualCodeInput) manualCodeInput.value = '';
+      if (verificationResultsCard) verificationResultsCard.style.display = 'none';
+      document.querySelectorAll('.food-chip').forEach((c) => c.classList.remove('active'));
     }
   }
 

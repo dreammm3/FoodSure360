@@ -1,1 +1,1 @@
-"""FoodSure 360 / LegalMetrology.AI Backend Package."""
+"""FoodSure 360 Backend Package."""

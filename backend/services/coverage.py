@@ -43,12 +43,26 @@ def _parse_entry(entry) -> tuple[str, str | None]:
     return "MISSING", None
 
 
-def build_coverage(category: str, per_image_declarations: dict) -> dict:
+def build_coverage(category: str, per_image_declarations: dict, corrected_declarations: dict | None = None) -> dict:
     required = required_fields_for_category(category)
     coverage = {}
     sources = {}
+    corrections = corrected_declarations or {}
 
     for field in required:
+        # Check if user manually corrected or edited this field
+        corr_val = corrections.get(field) or corrections.get(field.lower()) or corrections.get(field.upper())
+        if corr_val is not None:
+            clean_corr = str(corr_val).strip()
+            if clean_corr and clean_corr not in ("--", "Not detected", "Not read"):
+                coverage[field] = "MANUALLY_CORRECTED"
+                sources[field] = {
+                    "selected_value": clean_corr,
+                    "source_image": "USER_CORRECTION",
+                    "selection_reason": "Manually corrected by user / inspector",
+                }
+                continue
+
         found_values = []
         any_unclear = False
         for image_id, decls in per_image_declarations.items():
